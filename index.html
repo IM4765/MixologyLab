@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-obsidian">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Mixology Lab v3: Craft Cocktails & Zero-Proof</title>
+<style>
+  :root, body.theme-speakeasy, html.theme-speakeasy body,
+  body.theme-obsidian, html.theme-obsidian body {
+    --bg-canvas: #0a0c10;
+    --bg-pattern: rgba(212, 175, 55, 0.045);
+    --card-paper: #131720;
+    --glass-bg: rgba(22, 27, 38, 0.96);
+    --glass-border: rgba(212, 175, 55, 0.24);
+    --ink-primary: #f7f4ec;
+    --ink-muted: #98a2b3;
+    --accent-gold: #e5b84b;
+    --accent-teal: #2dd4bf;
+    --accent-crimson: #fb7185;
+    --accent-violet: #a78bfa;
+    --station-bg: #10141d;
+    --station-rim: rgba(212, 175, 55, 0.34);
+  }
+
+  /* ================= 4 SELECTABLE LOUNGE THEMES ================= */
+
+  body.theme-neon, html.theme-neon body {
+    --bg-canvas: #090814;
+    --bg-pattern: rgba(56, 189, 248, 0.055);
+    --card-paper: #121026;
+    --glass-bg: rgba(22, 19, 46, 0.96);
+    --glass-border: rgba(56, 189, 248, 0.32);
+    --ink-primary: #f0f9ff;
+    --ink-muted: #94a3b8;
+    --accent-gold: #f472b6;
+    --accent-teal: #38bdf8;
+    --accent-crimson: #fb7185;
+    --station-bg: #0e0c1f;
+    --station-rim: rgba(56, 189, 248, 0.42);
+  }
+
+  body.theme-emerald, html.theme-emerald body {
+    --bg-canvas: #08120f;
+    --bg-pattern: rgba(52, 211, 153, 0.045);
+    --card-paper: #10201b;
+    --glass-bg: rgba(18, 36, 30, 0.96);
+    --glass-border: rgba(52, 211, 153, 0.28);
+    --ink-primary: #ecfdf5;
+    --ink-muted: #8ab5a4;
+    --accent-gold: #eab308;
+    --accent-teal: #34d399;
+    --accent-crimson: #fb7185;
+    --station-bg: #0c1915;
+    --station-rim: rgba(52, 211, 153, 0.36);
+  }
+
+  body.theme-riviera, html.theme-riviera body {
+    --bg-canvas: #f3ece0;
+    --bg-pattern: rgba(180, 83, 9, 0.05);
+    --card-paper: #fffcf7;
+    --glass-bg: rgba(255, 250, 242, 0.97);
+    --glass-border: rgba(180, 83, 9, 0.24);
+    --ink-primary: #291d14;
+    --ink-muted: #786252;
+    --accent-gold: #c2591b;
+    --accent-teal: #0f766e;
+    --accent-crimson: #be123c;
+    --station-bg: #f6efe4;
+    --station-rim: rgba(180, 83, 9, 0.34);
+  }
+
+  body.reduced-motion *,
+  body.reduced-motion *::before,
+  body.reduced-motion *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(45deg, var(--bg-pattern) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--bg-pattern) 25%, transparent 25%);
+    background-size: 24px 24px;
+    color: var(--ink-primary);
+  }
+
+  #boot-error {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 9999;
+    background: #991b1b;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Mobile-safe container with generous bottom clearance */
+  #app {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(78px, calc(env(safe-area-inset-bottom, 30px) + 56px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+
+  svg.ic {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  /* ================= 1. TOP SINGLE-ROW HUD ================= */
+  #top-hud {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-icon-btn {
+    position: relative;
+    width: 38px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+  .hud-icon-btn:active { transform: scale(0.93); }
+
+  .menu-notify-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    border: 1.5px solid var(--card-paper);
+    display: none;
+  }
+  .menu-notify-dot.active { display: block; }
+
+  .hud-center {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hud-pill {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--ink-primary);
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 800;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  }
+  .hud-pill svg.ic { width: 14px; height: 14px; }
+  .hud-pill.gold { color: var(--accent-gold); }
+  .hud-pill.streak-hot { border-color: rgba(229, 184, 75, 0.6); color: var(--accent-gold); }
+  .hud-pill.rush { display: none; color: var(--accent-crimson); }
+  .hud-pill.rush.active { display: inline-flex; }
+
+  @media (max-width: 380px) {
+    .hud-pill { padding: 0 6px; font-size: 11px; height: 32px; gap: 3px; }
+    .hud-icon-btn { width: 34px; height: 32px; }
+  }
+
+  /* ================= 2. ORDER TICKET & LIVE GLASS STAGE ================= */
+  .order-stage-card {
+    width: 100%;
+    border-radius: 18px;
+    background: var(--card-paper);
+    border: 1.5px solid var(--glass-border);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 116px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .ticket-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ticket-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .drink-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .abv-badge {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .abv-badge.spirit {
+    background: rgba(245, 158, 11, 0.22);
+    color: var(--accent-gold);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .abv-badge.zero-proof {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--accent-teal);
+    border: 1px solid rgba(45, 212, 191, 0.45);
+  }
+
+  .target-swatch-strip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+  }
+
+  .target-color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .tasting-clue-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .spec-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .spec-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .spec-dot {
+    width: 16px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    transition: background-color 0.2s ease;
+  }
+  .spec-dot.filled { background: var(--accent-gold); }
+  .spec-dot.verified { background: var(--accent-teal); }
+
+  .spec-status-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    white-space: nowrap;
+  }
+
+  /* Animated Crystal Cocktail Glass Preview Box */
+  .glass-preview-box {
+    position: relative;
+    border-radius: 14px;
+    background: var(--station-bg);
+    border: 1px solid var(--station-rim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 118px;
+  }
+
+  #cocktailCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .glass-caption {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    background: rgba(10, 12, 16, 0.72);
+    padding: 2px 4px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  body.theme-riviera .glass-caption {
+    background: rgba(255, 252, 247, 0.86);
+  }
+
+  /* ================= 3. 6-CATEGORY CRAFTING WORKBENCH ================= */
+  .crafting-grid {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .cat-block {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--card-paper);
+    border: 1px solid var(--glass-border);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.2s ease;
+  }
+  .cat-block.cat-correct {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+  }
+  .cat-block.cat-wrong {
+    border-color: var(--accent-crimson);
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cat-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+  .cat-title svg.ic { width: 13px; height: 13px; color: var(--accent-gold); }
+
+  .cat-selected-lbl {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 58%;
+  }
+
+  .opt-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .opt-row.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .opt-row.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .opt-btn {
+    position: relative;
+    min-height: 36px;
+    padding: 5px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--station-bg);
+    color: var(--ink-primary);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .opt-btn:active:not(:disabled) { transform: scale(0.95); }
+  .opt-btn.selected {
+    border-color: var(--accent-gold);
+    background: rgba(229, 184, 75, 0.18);
+    color: var(--accent-gold);
+    box-shadow: 0 2px 8px rgba(229, 184, 75, 0.22);
+  }
+  .opt-btn.eliminated {
+    opacity: 0.26;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+  .opt-btn.reveal-correct {
+    border-color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.2);
+    color: var(--accent-teal);
+  }
+  .opt-btn.reveal-wrong {
+    border-color: var(--accent-crimson);
+    background: rgba(251, 113, 133, 0.2);
+    color: var(--accent-crimson);
+  }
+
+  .opt-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  /* ================= 4. INTERACTIVE BAR TECHNIQUE & ACTION BAR ================= */
+  .technique-action-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 42px 42px 1fr 1.25fr;
+    gap: 7px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tool-circle-btn {
+    position: relative;
+    width: 42px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .tool-circle-btn:active:not(:disabled) { transform: scale(0.93); }
+  .tool-circle-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .coin-pip {
+    position: absolute;
+    bottom: -4px;
+    right: -3px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: #121520;
+    color: var(--accent-gold);
+    border: 1px solid rgba(229, 184, 75, 0.45);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  .technique-btn {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 13px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .technique-btn:active:not(:disabled) { transform: scale(0.95); }
+  .technique-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .technique-btn.performed {
+    border-color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.16);
+    color: var(--accent-teal);
+  }
+  .technique-btn.anim-shake {
+    animation: barShake 0.38s ease;
+  }
+  @keyframes barShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-7deg) translateY(-2px); }
+    40% { transform: rotate(7deg) translateY(2px); }
+    60% { transform: rotate(-6deg) translateY(-2px); }
+    80% { transform: rotate(5deg); }
+  }
+
+  .serve-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.36);
+    transition: transform 0.12s ease, opacity 0.16s ease;
+  }
+  .serve-btn:active:not(:disabled) { transform: scale(0.96); }
+  .serve-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .serve-btn.ready {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.42);
+  }
+
+  /* ================= 5. SLIDE-OUT 3-LINE (≡) DRAWER ================= */
+  #drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 14, 0.68);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  #menu-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(88vw, 356px);
+    background: var(--card-paper);
+    color: var(--ink-primary);
+    z-index: 100;
+    transform: translateX(-104%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.55);
+    border-right: 1px solid var(--glass-border);
+    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(54px, calc(env(safe-area-inset-bottom, 26px) + 28px));
+    overflow-y: auto;
+    gap: 14px;
+  }
+  #menu-drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 10px;
+  }
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sec-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .rank-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .xp-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal));
+    transition: width 0.3s ease;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .choice-card {
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .choice-card.active {
+    border-color: var(--accent-gold);
+    background: rgba(229, 184, 75, 0.16);
+    color: var(--accent-gold);
+  }
+
+  .primary-drawer-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .primary-drawer-btn.accent {
+    background: rgba(229, 184, 75, 0.16);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  .seed-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .seed-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    user-select: text;
+  }
+  .seed-mini-btn {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .quest-item {
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .quest-claim-btn {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent-gold);
+    color: #11131a;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .quest-claim-btn:disabled {
+    background: rgba(148, 163, 184, 0.2);
+    color: var(--ink-muted);
+    cursor: default;
+  }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .ach-badge {
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.45;
+  }
+  .ach-badge.unlocked {
+    opacity: 1;
+    border-color: var(--accent-gold);
+  }
+
+  /* ================= 6. REFERENCE BOOK MODAL & SINGLE RECIPE VIEW ================= */
+  .overlay-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 14, 0.78);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .overlay-modal.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    border-radius: 22px;
+    background: var(--card-paper);
+    color: var(--ink-primary);
+    padding: 18px 16px;
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65);
+    border: 1.5px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow: hidden;
+  }
+
+  .modal-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ref-search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--station-bg);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    user-select: text;
+  }
+
+  .ref-filter-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .ref-scroll-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+
+  .ref-entry-card {
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--station-bg);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.16s ease;
+  }
+  .ref-entry-card:hover { border-color: var(--accent-gold); }
+  .ref-entry-card.locked-entry {
+    opacity: 0.72;
+  }
+
+  .ref-entry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ref-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    flex-shrink: 0;
+  }
+
+  .pct-bar-stack {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(148, 163, 184, 0.16);
+  }
+  .pct-seg {
+    height: 100%;
+  }
+
+  .pct-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pct-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+  }
+
+  .spec-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .spec-detail-cell {
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .spec-detail-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .spec-detail-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 26px;
+    color: rgba(148, 163, 184, 0.25);
+  }
+  .stars-row .lit { color: #fbbf24; }
+
+  .modal-actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .modal-btn {
+    flex: 1;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .modal-btn.primary {
+    background: var(--accent-gold);
+    color: #141008;
+    border: none;
+  }
+  .modal-btn.teal {
+    background: rgba(45, 212, 191, 0.18);
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+  }
+
+  #toast-pill {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(14, 17, 26, 0.96);
+    color: #fff;
+    border: 1px solid var(--glass-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 160;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  #toast-pill.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body class="theme-speakeasy">
+<div id="boot-error"></div>
+<div id="toast-pill"></div>
+
+<div id="app">
+  <!-- 1. MINIMALIST SINGLE-ROW TOP HUD -->
+  <header id="top-hud">
+    <button id="btn-menu" class="hud-icon-btn" aria-label="Menu">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <span id="menu-dot" class="menu-notify-dot"></span>
+    </button>
+
+    <div class="hud-center">
+      <div class="hud-pill" id="pill-stage">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 15v7"/><path d="M4 3h16l-8 12Z"/></svg>
+        <span id="hud-stage-val">1</span>
+      </div>
+      <div class="hud-pill gold" id="pill-tips">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>
+        <span id="hud-tips-val">120</span>
+      </div>
+      <div class="hud-pill" id="pill-streak">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-2-8-1.5 1.5-2 3-2 3s-.5-3-3-5z"/></svg>
+        <span id="hud-streak-val">1.0×</span>
+      </div>
+      <div class="hud-pill rush" id="pill-rush">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span id="hud-rush-val">90s</span>
+      </div>
+    </div>
+
+    <button id="btn-open-ref" class="hud-icon-btn" aria-label="Recipe Reference Book">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </button>
+  </header>
+
+  <!-- 2. ORDER TICKET & REAL-TIME ANIMATED CRYSTAL GLASS -->
+  <section class="order-stage-card">
+    <div class="ticket-info">
+      <div class="ticket-top-row">
+        <div id="lbl-drink-name" class="drink-title">Negroni</div>
+        <span id="badge-drink-abv" class="abv-badge spirit">SPIRIT</span>
+      </div>
+
+      <div class="target-swatch-strip">
+        <span id="target-color-dot" class="target-color-dot"></span>
+        <div id="lbl-tasting-clue" class="tasting-clue-text">Bittersweet ruby aperitif with herbal juniper & orange peel</div>
+      </div>
+
+      <div class="spec-progress-row">
+        <div id="spec-dots" class="spec-dots">
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+        </div>
+        <span id="lbl-spec-status" class="spec-status-pill">0 / 6 Specs</span>
+      </div>
+    </div>
+
+    <div id="glass-preview-box" class="glass-preview-box">
+      <canvas id="cocktailCanvas"></canvas>
+      <div id="lbl-glass-caption" class="glass-caption">SELECT GLASS</div>
+    </div>
+  </section>
+
+  <!-- 3. 6-CATEGORY CRAFTING WORKBENCH (4 OPTIONS MAX, <4 WHEN APPLICABLE) -->
+  <main id="crafting-grid" class="crafting-grid"></main>
+
+  <!-- 4. BAR HINT, PHYSICAL TECHNIQUE ACTION (SHAKE/STIR/BUILD) & SERVE BAR -->
+  <footer class="technique-action-bar">
+    <button id="btn-hint" class="tool-circle-btn" aria-label="Bar Hint (Eliminate 2 wrong choices)">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="coin-pip">20</span>
+    </button>
+
+    <button id="btn-clear-specs" class="tool-circle-btn" aria-label="Clear Selections">
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    </button>
+
+    <button id="btn-technique" class="technique-btn" disabled>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M8 2h8l1 5H7l1-5z"/><path d="M6 7h12l-1.5 13a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2L6 7z"/></svg>
+      <span id="lbl-technique-btn">Pick Method</span>
+    </button>
+
+    <button id="btn-serve" class="serve-btn" disabled>
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="lbl-serve-btn">Serve Drink</span>
+    </button>
+  </footer>
+</div>
+
+<!-- 5. SLIDE-OUT 3-LINE (≡) LOUNGE MENU DRAWER -->
+<div id="drawer-backdrop"></div>
+<aside id="menu-drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Mixology Lab Lounge</span>
+    <button id="btn-close-drawer" class="drawer-close" aria-label="Close">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Bartender Rank & XP -->
+  <div class="drawer-section">
+    <div class="rank-card">
+      <div class="rank-row">
+        <span id="lbl-rank-name">Barback</span>
+        <span id="lbl-rank-xp">0 XP</span>
+      </div>
+      <div class="xp-track"><div id="xp-bar-fill" class="xp-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Quick Reference List Launcher -->
+  <div class="drawer-section">
+    <button id="btn-drawer-ref" class="primary-drawer-btn accent">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Recipe Reference Book (<span id="lbl-unlocked-count">0</span>/105)</span>
+    </button>
+  </div>
+
+  <!-- Game Modes -->
+  <div class="drawer-section">
+    <div class="sec-label">Game Mode</div>
+    <div class="grid-2" id="mode-grid">
+      <button class="choice-card active" data-mode="shift">Service Shift</button>
+      <button class="choice-card" data-mode="freepour">Free Pour</button>
+      <button class="choice-card" data-mode="rush">Speed Rail 90s</button>
+      <button class="choice-card" data-mode="daily">Daily Spec</button>
+    </div>
+    <button id="btn-reroll" class="primary-drawer-btn">
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <span>Deal New Drink Ticket</span>
+    </button>
+  </div>
+
+  <!-- Menu Filter (Alcoholic vs Zero-Proof) -->
+  <div class="drawer-section">
+    <div class="sec-label">Menu Deck Filter</div>
+    <div class="grid-3" id="filter-grid">
+      <button class="choice-card active" data-filter="all">All (105)</button>
+      <button class="choice-card" data-filter="alcoholic">Alcoholic (60)</button>
+      <button class="choice-card" data-filter="mocktail">0.0% (45)</button>
+    </div>
+  </div>
+
+  <!-- 4 Lounge Themes -->
+  <div class="drawer-section">
+    <div class="sec-label">Lounge Theme (4 Themes)</div>
+    <div class="grid-2" id="theme-grid">
+      <button class="choice-card active" data-theme="theme-speakeasy">Speakeasy Obsidian</button>
+      <button class="choice-card" data-theme="theme-neon">Midnight Neon</button>
+      <button class="choice-card" data-theme="theme-emerald">Velvet Emerald</button>
+      <button class="choice-card" data-theme="theme-riviera">Sunlit Riviera</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="drawer-section">
+    <div class="sec-label">Bar Settings</div>
+    <div class="grid-2">
+      <button id="btn-toggle-sound" class="choice-card active">Sound FX: <span id="lbl-sound">On</span></button>
+      <button id="btn-toggle-haptics" class="choice-card active">Shake Anim: <span id="lbl-haptics">On</span></button>
+      <button id="btn-toggle-clues" class="choice-card active">Tasting Clues: <span id="lbl-clues">On</span></button>
+      <button id="btn-reset-progress" class="choice-card">Reset Progress</button>
+    </div>
+  </div>
+
+  <!-- Recipe Seed -->
+  <div class="drawer-section">
+    <div class="sec-label">Order Seed</div>
+    <div class="seed-box">
+      <input id="seed-input" class="seed-input" type="text" maxlength="24" placeholder="MX3-..." />
+      <button id="btn-copy-seed" class="seed-mini-btn">Copy</button>
+      <button id="btn-load-seed" class="seed-mini-btn">Load</button>
+    </div>
+  </div>
+
+  <!-- Session Bounties -->
+  <div class="drawer-section">
+    <div class="sec-label">Session Bounties</div>
+    <div id="quests-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+  <!-- Achievements -->
+  <div class="drawer-section">
+    <div class="sec-label">Mixologist Badges (<span id="lbl-ach-count">0/12</span>)</div>
+    <div id="ach-grid" class="ach-grid"></div>
+  </div>
+</aside>
+
+<!-- 6. POST-SOLVE RESULT MODAL (WITH DIRECT RECIPE ENTRY ACCESS) -->
+<div id="result-modal" class="overlay-modal">
+  <div class="modal-card" style="max-width:360px;text-align:center;">
+    <div id="res-title" style="font-size:18px;font-weight:900;">Negroni Perfected!</div>
+    <div id="res-stars" class="stars-row">
+      <span>★</span><span>★</span><span>★</span>
+    </div>
+    <div id="res-score" style="font-size:24px;font-weight:900;color:var(--accent-teal);">100% Spec Match</div>
+    <div id="res-breakdown" style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">6 / 6 Bar Specs Verified · Stirred Technique</div>
+    <div id="res-reward" style="font-size:13px;font-weight:800;color:var(--accent-gold);">+$45 Tips • +60 XP</div>
+    <div class="modal-actions">
+      <button id="btn-res-spec" class="modal-btn teal">View Recipe Spec</button>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-res-retry" class="modal-btn">Re-Craft</button>
+      <button id="btn-res-next" class="modal-btn primary">Next Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. REFERENCE BOOK MODAL (ALL 105 DRINKS + PERCENTAGE BREAKDOWN) -->
+<div id="refbook-modal" class="overlay-modal">
+  <div class="modal-card">
+    <div class="modal-top-bar">
+      <span style="font-size:15px;font-weight:900;">Mixology Reference Book</span>
+      <button id="btn-close-refbook" class="drawer-close" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input id="ref-search-input" class="ref-search-input" type="search" placeholder="Search 105 cocktails & zero-proof drinks..." />
+    <div class="ref-filter-row" id="ref-filter-row">
+      <button class="choice-card active" data-rfilter="all">All (105)</button>
+      <button class="choice-card" data-rfilter="alcoholic">Alcoholic (60)</button>
+      <button class="choice-card" data-rfilter="mocktail">0.0% NA (45)</button>
+      <button class="choice-card" data-rfilter="solved">Solved</button>
+    </div>
+    <div id="ref-scroll-list" class="ref-scroll-list"></div>
+  </div>
+</div>
+
+<!-- 8. SINGLE RECIPE SPEC SHEET MODAL (PERCENTAGES + CREATION METHOD) -->
+<div id="spec-sheet-modal" class="overlay-modal" style="z-index:130;">
+  <div class="modal-card" style="max-width:390px;">
+    <div class="modal-top-bar">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span id="sheet-swatch" class="ref-swatch"></span>
+        <span id="sheet-title" style="font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Negroni</span>
+      </div>
+      <button id="btn-close-sheet" class="drawer-close" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span id="sheet-abv" class="abv-badge spirit">SPIRIT</span>
+      <span id="sheet-family" style="font-size:11px;font-weight:800;color:var(--ink-muted);">Classic Aperitif</span>
+    </div>
+
+    <div class="spec-detail-grid">
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Glassware</span>
+        <span id="sheet-glass" class="spec-detail-val">Rocks Glass</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Ice Style</span>
+        <span id="sheet-ice" class="spec-detail-val">Large Rock</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Creation Method</span>
+        <span id="sheet-method" class="spec-detail-val">Stirred</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Garnish</span>
+        <span id="sheet-garnish" class="spec-detail-val">Orange Peel</span>
+      </div>
+    </div>
+
+    <div class="sec-label">Ingredient Composition (% by Volume)</div>
+    <div id="sheet-pct-bar" class="pct-bar-stack"></div>
+    <div id="sheet-pct-list" class="pct-legend-list"></div>
+
+    <div id="sheet-notes" style="font-size:11.5px;color:var(--ink-muted);line-height:1.35;"></div>
+
+    <div class="modal-actions">
+      <button id="btn-sheet-practice" class="modal-btn primary">Practice This Recipe</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==================== SAFE DOM HELPERS ==================== */
+  const byId = id => document.getElementById(id);
+  const setText = (id, val) => { const el = byId(id); if (el) el.textContent = val; };
+  const setStyle = (id, prop, val) => { const el = byId(id); if (el) el.style[prop] = val; };
+
+  function showBootError(msg) {
+    const box = byId('boot-error');
+    if (box) {
+      box.style.display = 'block';
+      box.textContent = 'Bar Notice: ' + msg;
+    }
+  }
+
+  function createSeededRng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function() {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function generateSeedCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'MX3-';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  /* ==================== 1. 6 CRAFTING CATEGORIES & OPTION POOLS ==================== */
+  // Note: Creation Method intentionally has ONLY 3 options to honor the "<4 options -> show only those" rule!
+  const CATEGORY_DEFS = [
+    {
+      key: 'glass',
+      label: '1. Glassware',
+      icon: '<path d="M8 22h8"/><path d="M12 15v7"/><path d="M4 3h16l-8 12Z"/>',
+      pool: ['Coupe', 'Rocks Glass', 'Highball', 'Flute', 'Hurricane', 'Copper Mug']
+    },
+    {
+      key: 'base',
+      label: '2. Base Spirit / 0.0% Base',
+      icon: '<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2z"/>',
+      poolAlcoholic: ['London Gin', 'Bourbon / Rye', 'White / Aged Rum', 'Tequila / Mezcal', 'Vodka', 'Cognac / Pisco'],
+      poolMocktail: ['Botanical 0.0%', 'Brewed Tea / Matcha', 'Fresh Espresso', 'Fruit Nectar / Juice', 'Spiced Cane 0.0%', 'Sparkling Water']
+    },
+    {
+      key: 'modifier',
+      label: '3. Modifier / Liqueur / Syrup',
+      icon: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+      pool: ['Sweet Vermouth', 'Dry Vermouth / Lillet', 'Campari / Aperol', 'Triple Sec / Curaçao', 'Simple / Honey / Agave', 'Coffee / Berry / Orgeat', 'None']
+    },
+    {
+      key: 'accent',
+      label: '4. Citrus / Mixer / Bitters',
+      icon: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/>',
+      pool: ['Fresh Lime Juice', 'Fresh Lemon Juice', 'Orange / Grapefruit / Pine', 'Angostura / Peychaud Bitters', 'Soda / Tonic / Ginger Beer', 'Cream / Egg Foam', 'None']
+    },
+    {
+      key: 'ice',
+      label: '5. Ice Style',
+      icon: '<rect x="4" y="4" width="16" height="16" rx="3"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="12" y1="4" x2="12" y2="20"/>',
+      pool: ['Cubed Ice', 'Large Rock', 'Crushed Ice', 'No Ice (Neat)']
+    },
+    {
+      key: 'method',
+      label: '6. Creation Method (3)',
+      icon: '<path d="M8 2h8l1 5H7l1-5z"/><path d="M6 7h12l-1.5 13a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2L6 7z"/>',
+      pool: ['Shaken', 'Stirred', 'Built / Layered']
+    }
+  ];
+
+  /* ==================== 2. COMPREHENSIVE 105-DRINK DATABASE (60 ALCOHOLIC + 45 ZERO-PROOF) ==================== */
+  // Fields: [id, name, alcoholic, family, glass, base, modifier, accent, ice, method, garnish, hex, pctList, notes]
+  const RAW_RECIPES = [
+    // ================= 60 ALCOHOLIC COCKTAILS =================
+    ['negroni', 'Negroni', true, 'Aperitif', 'Rocks Glass', 'London Gin', 'Campari / Aperol', 'None', 'Large Rock', 'Stirred', 'orange', '#c81e1e', [['London Gin',34,'#cbd5e1'],['Campari',33,'#ef4444'],['Sweet Vermouth',33,'#881337']], 'Equal parts London Dry gin, bitter Campari & sweet vermouth stirred over a large crystal rock.'],
+    ['dry_martini', 'Dry Martini', true, 'Gin Classic', 'Coupe', 'London Gin', 'Dry Vermouth / Lillet', 'None', 'No Ice (Neat)', 'Stirred', 'olive', '#e2e8f0', [['London Dry Gin',84,'#e2e8f0'],['Dry Vermouth',16,'#fef08a']], 'Crisp, ice-cold gin stirred silky smooth with dry French vermouth and served up.'],
+    ['vesper', 'Vesper Martini', true, 'Gin Classic', 'Coupe', 'London Gin', 'Dry Vermouth / Lillet', 'None', 'No Ice (Neat)', 'Shaken', 'lemon', '#f1f5f9', [['London Gin',60,'#e2e8f0'],['Vodka',20,'#cbd5e1'],['Lillet Blanc',20,'#fde047']], 'Ian Fleming’s iconic blend of gin, vodka and Kina Lillet shaken ice-cold with a lemon twist.'],
+    ['gin_tonic', 'Gin & Tonic', true, 'Highball', 'Highball', 'London Gin', 'None', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#dbeafe', [['London Gin',30,'#e2e8f0'],['Tonic Water',65,'#bae6fd'],['Fresh Lime',5,'#84cc16']], 'Botanical gin built over cubed ice and lengthened with effervescent quinine tonic.'],
+    ['tom_collins', 'Tom Collins', true, 'Sour Highball', 'Highball', 'London Gin', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Shaken', 'cherry', '#fef9c3', [['Old Tom Gin',32,'#e2e8f0'],['Fresh Lemon Juice',16,'#facc15'],['Simple Syrup',12,'#f59e0b'],['Club Soda',40,'#bae6fd']], 'Refreshing gin sour lengthened with chilled club soda over cubed ice.'],
+    ['gimlet', 'Gimlet', true, 'Gin Sour', 'Coupe', 'London Gin', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'lime', '#ecfccb', [['London Gin',64,'#e2e8f0'],['Fresh Lime Juice',20,'#84cc16'],['Simple Syrup',16,'#f59e0b']], 'Sharp, zesty balance of dry gin and sweetened fresh lime juice.'],
+    ['aviation', 'Aviation', true, 'Floral Classic', 'Coupe', 'London Gin', 'Coffee / Berry / Orgeat', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'cherry', '#c4b5fd', [['London Gin',60,'#e2e8f0'],['Fresh Lemon Juice',20,'#facc15'],['Maraschino Liqueur',13,'#cbd5e1'],['Crème de Violette',7,'#8b5cf6']], 'Pre-Prohibition sky-violet gin cocktail balanced by maraschino cherry and lemon.'],
+    ['last_word', 'Last Word', true, 'Herbal Classic', 'Coupe', 'London Gin', 'Coffee / Berry / Orgeat', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'cherry', '#bef264', [['London Gin',25,'#e2e8f0'],['Green Chartreuse',25,'#84cc16'],['Maraschino Liqueur',25,'#cbd5e1'],['Fresh Lime Juice',25,'#4ade80']], 'Detroit Athletic Club equal-parts masterpiece uniting gin, Chartreuse, maraschino & lime.'],
+    ['white_negroni', 'White Negroni', true, 'Aperitif', 'Rocks Glass', 'London Gin', 'Dry Vermouth / Lillet', 'Angostura / Peychaud Bitters', 'Large Rock', 'Stirred', 'lemon', '#fde047', [['London Gin',42,'#e2e8f0'],['Lillet Blanc',33,'#fef08a'],['Suze Gentian',25,'#eab308']], 'Bittersweet golden twist on the Negroni made with French gentian liqueur and Lillet.'],
+    ['clover_club', 'Clover Club', true, 'Gin Sour', 'Coupe', 'London Gin', 'Coffee / Berry / Orgeat', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'berry', '#f43f5e', [['London Gin',50,'#e2e8f0'],['Raspberry Syrup',20,'#e11d48'],['Fresh Lemon Juice',20,'#facc15'],['Silky Egg White',10,'#ffffff']], 'Velvety ruby-pink Philadelphia classic with tart raspberry syrup and frothy foam.'],
+    ['french_75', 'French 75', true, 'Sparkling', 'Flute', 'London Gin', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'lemon', '#fef08a', [['London Gin',25,'#e2e8f0'],['Fresh Lemon Juice',12,'#facc15'],['Simple Syrup',8,'#f59e0b'],['Brut Champagne',55,'#fde047']], 'Crisp gin, lemon and sugar crowned with dry Champagne in a chilled flute.'],
+    ['bramble', 'Bramble', true, 'Gin Sour', 'Rocks Glass', 'London Gin', 'Coffee / Berry / Orgeat', 'Fresh Lemon Juice', 'Crushed Ice', 'Shaken', 'berry', '#9333ea', [['London Gin',50,'#e2e8f0'],['Fresh Lemon Juice',22,'#facc15'],['Simple Syrup',13,'#f59e0b'],['Crème de Mûre',15,'#7e22ce']], '1980s London classic drizzled with dark blackberry liqueur over crushed ice.'],
+    ['bees_knees', "Bee's Knees", true, 'Prohibition', 'Coupe', 'London Gin', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'lemon', '#fbbf24', [['London Gin',62,'#e2e8f0'],['Fresh Lemon Juice',20,'#facc15'],['Honey Syrup',18,'#f59e0b']], 'Prohibition-era gin sour rounded out by floral wildflower honey.'],
+    ['corpse_reviver2', 'Corpse Reviver #2', true, 'Hair of Dog', 'Coupe', 'London Gin', 'Triple Sec / Curaçao', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'orange', '#fef3c7', [['London Gin',25,'#e2e8f0'],['Cointreau',25,'#fb923c'],['Lillet Blanc',24,'#fde047'],['Fresh Lemon Juice',25,'#facc15'],['Absinthe Rinse',1,'#4ade80']], 'Savoy Hotel classic combining gin, Cointreau, Lillet, lemon and a whisper of absinthe.'],
+    ['ramos_fizz', 'Ramos Gin Fizz', true, 'New Orleans', 'Highball', 'London Gin', 'Simple / Honey / Agave', 'Cream / Egg Foam', 'No Ice (Neat)', 'Shaken', 'orange', '#fffbeb', [['London Gin',34,'#e2e8f0'],['Lemon & Lime',18,'#facc15'],['Simple Syrup',14,'#f59e0b'],['Cream & Egg White',20,'#ffffff'],['Club Soda',14,'#bae6fd']], 'Cloud-like New Orleans fizz with citrus, orange blossom, cream and soda.'],
+    ['singapore_sling', 'Singapore Sling', true, 'Tiki / Sling', 'Hurricane', 'London Gin', 'Triple Sec / Curaçao', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Shaken', 'cherry', '#e11d48', [['London Gin',22,'#e2e8f0'],['Pineapple Juice',42,'#fde047'],['Fresh Lime Juice',11,'#84cc16'],['Cherry Heering',11,'#be123c'],['Cointreau & Herbal',14,'#fb923c']], 'Raffles Hotel ruby sling bursting with pineapple, cherry liqueur and botanicals.'],
+    ['cosmopolitan', 'Cosmopolitan', true, 'Modern Classic', 'Coupe', 'Vodka', 'Triple Sec / Curaçao', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'lime', '#fb7185', [['Citron Vodka',45,'#e2e8f0'],['Cointreau',18,'#fb923c'],['Cranberry Juice',25,'#e11d48'],['Fresh Lime Juice',12,'#84cc16']], 'Vibrant ruby-pink vodka classic balanced by Cointreau, cranberry and fresh lime.'],
+    ['moscow_mule', 'Moscow Mule', true, 'Highball', 'Copper Mug', 'Vodka', 'None', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#fef3c7', [['Vodka',30,'#e2e8f0'],['Fresh Lime Juice',10,'#84cc16'],['Spicy Ginger Beer',60,'#fde68a']], 'Crisp vodka and lime built over ice in a chilled mug with fiery ginger beer.'],
+    ['espresso_martini', 'Espresso Martini', true, 'After-Dinner', 'Coupe', 'Vodka', 'Coffee / Berry / Orgeat', 'None', 'No Ice (Neat)', 'Shaken', 'cinnamon', '#3e2215', [['Vodka',45,'#e2e8f0'],['Fresh Espresso',30,'#29150c'],['Coffee Liqueur',20,'#78350f'],['Simple Syrup',5,'#f59e0b']], 'Rich roasted espresso shaken vigorously with vodka and coffee liqueur for a crema head.'],
+    ['bloody_mary', 'Bloody Mary', true, 'Savory Brunch', 'Highball', 'Vodka', 'None', 'Fresh Lemon Juice', 'Cubed Ice', 'Stirred', 'olive', '#dc2626', [['Vodka',30,'#e2e8f0'],['Tomato Juice',60,'#dc2626'],['Lemon & Spices',10,'#facc15']], 'Savory spiced tomato juice rolled with vodka, lemon, Worcestershire and celery salt.'],
+    ['white_russian', 'White Russian', true, 'Creamy', 'Rocks Glass', 'Vodka', 'Coffee / Berry / Orgeat', 'Cream / Egg Foam', 'Cubed Ice', 'Built / Layered', 'cinnamon', '#d6c7b2', [['Vodka',45,'#e2e8f0'],['Coffee Liqueur',25,'#451a03'],['Heavy Cream',30,'#fffbeb']], 'Vodka and dark coffee liqueur topped with a velvety float of heavy cream.'],
+    ['black_russian', 'Black Russian', true, 'Digestif', 'Rocks Glass', 'Vodka', 'Coffee / Berry / Orgeat', 'None', 'Cubed Ice', 'Built / Layered', 'cherry', '#27150c', [['Vodka',66,'#e2e8f0'],['Coffee Liqueur',34,'#451a03']], 'Bold, spirit-forward duo of chilled vodka and rich coffee liqueur over ice.'],
+    ['sex_on_beach', 'Sex on the Beach', true, 'Fruity Highball', 'Hurricane', 'Vodka', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'orange', '#f43f5e', [['Vodka',28,'#e2e8f0'],['Peach Schnapps',14,'#fb923c'],['Orange Juice',29,'#f97316'],['Cranberry Juice',29,'#e11d48']], 'Sun-drenched blend of vodka, peach schnapps, fresh orange and tart cranberry.'],
+    ['sea_breeze', 'Sea Breeze', true, 'Highball', 'Highball', 'Vodka', 'None', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'lime', '#fb7185', [['Vodka',25,'#e2e8f0'],['Cranberry Juice',55,'#e11d48'],['Grapefruit Juice',20,'#fda4af']], 'Crisp coastal cooler pairing tart cranberry and ruby grapefruit with vodka.'],
+    ['lemon_drop', 'Lemon Drop Martini', true, 'Vodka Sour', 'Coupe', 'Vodka', 'Triple Sec / Curaçao', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'lemon', '#fef08a', [['Citron Vodka',52,'#e2e8f0'],['Triple Sec',16,'#fb923c'],['Fresh Lemon Juice',22,'#facc15'],['Simple Syrup',10,'#f59e0b']], 'Bright, zesty lemon-sugar vodka sour served in a sugar-rimmed coupe.'],
+    ['pornstar_martini', 'Pornstar Martini', true, 'Modern Classic', 'Coupe', 'Vodka', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'orange', '#f59e0b', [['Vanilla Vodka',45,'#e2e8f0'],['Passionfruit Purée',30,'#f59e0b'],['Fresh Lime Juice',15,'#84cc16'],['Vanilla Syrup',10,'#fde047']], 'Tropical passionfruit and vanilla vodka sour accompanied by sparkling wine.'],
+    ['old_fashioned', 'Old Fashioned', true, 'Whiskey Classic', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'Angostura / Peychaud Bitters', 'Large Rock', 'Stirred', 'orange', '#b45309', [['Bourbon or Rye',86,'#d97706'],['Simple Syrup',10,'#f59e0b'],['Angostura Bitters',4,'#7f1d1d']], 'Timeless whiskey cocktail stirred with sugar and Angostura bitters over a large rock.'],
+    ['manhattan', 'Manhattan', true, 'Whiskey Classic', 'Coupe', 'Bourbon / Rye', 'Sweet Vermouth', 'Angostura / Peychaud Bitters', 'No Ice (Neat)', 'Stirred', 'cherry', '#991b1b', [['Rye Whiskey',65,'#d97706'],['Sweet Vermouth',32,'#881337'],['Angostura Bitters',3,'#7f1d1d']], 'Rich rye whiskey and sweet Italian vermouth stirred silky smooth with aromatic bitters.'],
+    ['rob_roy', 'Rob Roy', true, 'Scotch Classic', 'Coupe', 'Bourbon / Rye', 'Sweet Vermouth', 'Angostura / Peychaud Bitters', 'No Ice (Neat)', 'Stirred', 'cherry', '#a16207', [['Blended Scotch',65,'#ca8a04'],['Sweet Vermouth',32,'#881337'],['Angostura Bitters',3,'#7f1d1d']], 'Scottish cousin of the Manhattan crafted with malty Scotch whisky and sweet vermouth.'],
+    ['whiskey_sour', 'Whiskey Sour', true, 'Whiskey Sour', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Shaken', 'cherry', '#f59e0b', [['Bourbon',54,'#d97706'],['Fresh Lemon Juice',24,'#facc15'],['Simple Syrup',15,'#eab308'],['Silky Egg White',7,'#ffffff']], 'Full-bodied bourbon balanced with bright lemon juice, sugar and silky foam.'],
+    ['boulevardier', 'Boulevardier', true, 'Aperitif', 'Rocks Glass', 'Bourbon / Rye', 'Campari / Aperol', 'None', 'Large Rock', 'Stirred', 'orange', '#b91c1c', [['Bourbon',42,'#d97706'],['Campari',29,'#ef4444'],['Sweet Vermouth',29,'#881337']], 'Warm, rich bourbon take on the Negroni with bitter Campari and sweet vermouth.'],
+    ['sazerac', 'Sazerac', true, 'New Orleans', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'Angostura / Peychaud Bitters', 'No Ice (Neat)', 'Stirred', 'lemon', '#b45309', [['Rye Whiskey',84,'#d97706'],['Simple Syrup',10,'#f59e0b'],['Peychaud’s Bitters',5,'#dc2626'],['Absinthe Rinse',1,'#4ade80']], 'Official cocktail of New Orleans: rye whiskey, Peychaud’s bitters and an absinthe-rinsed glass.'],
+    ['mint_julep', 'Mint Julep', true, 'Southern', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'None', 'Crushed Ice', 'Built / Layered', 'mint', '#d97706', [['Kentucky Bourbon',80,'#d97706'],['Simple Syrup',15,'#f59e0b'],['Fresh Spearmint',5,'#22c55e']], 'Kentucky Derby classic of bourbon, fragrant mint and sugar packed in crushed ice.'],
+    ['paper_plane', 'Paper Plane', true, 'Modern Classic', 'Coupe', 'Bourbon / Rye', 'Campari / Aperol', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'lemon', '#f97316', [['Bourbon',25,'#d97706'],['Aperol',25,'#f97316'],['Amaro Nonino',25,'#92400e'],['Fresh Lemon Juice',25,'#facc15']], 'Modern equal-parts sour combining bourbon, bittersweet Aperol, Amaro Nonino and lemon.'],
+    ['penicillin', 'Penicillin', true, 'Modern Classic', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Large Rock', 'Shaken', 'lemon', '#eab308', [['Blended & Islay Scotch',58,'#ca8a04'],['Fresh Lemon Juice',21,'#facc15'],['Honey-Ginger Syrup',21,'#f59e0b']], 'Smoky Islay Scotch floated over blended Scotch, honey-ginger syrup and lemon.'],
+    ['gold_rush', 'Gold Rush', true, 'Modern Classic', 'Rocks Glass', 'Bourbon / Rye', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Large Rock', 'Shaken', 'lemon', '#f59e0b', [['Bourbon',62,'#d97706'],['Fresh Lemon Juice',20,'#facc15'],['Honey Syrup',18,'#eab308']], 'Milk & Honey classic pairing rich bourbon with honey syrup and lemon over a rock.'],
+    ['irish_coffee', 'Irish Coffee', true, 'Hot / Cream', 'Highball', 'Bourbon / Rye', 'Coffee / Berry / Orgeat', 'Cream / Egg Foam', 'No Ice (Neat)', 'Built / Layered', 'cinnamon', '#451a03', [['Irish Whiskey',22,'#d97706'],['Hot Brewed Coffee',58,'#29150c'],['Brown Sugar',8,'#92400e'],['Whipped Cream',12,'#fffbeb']], 'Hot coffee and Irish whiskey sweetened with brown sugar under lightly whipped cream.'],
+    ['sidecar', 'Sidecar', true, 'Brandy Sour', 'Coupe', 'Cognac / Pisco', 'Triple Sec / Curaçao', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'orange', '#d97706', [['Cognac',57,'#b45309'],['Cointreau',22,'#fb923c'],['Fresh Lemon Juice',21,'#facc15']], 'Classic French sour uniting aged Cognac, Cointreau and fresh lemon juice.'],
+    ['brandy_alexander', 'Brandy Alexander', true, 'Creamy', 'Coupe', 'Cognac / Pisco', 'Coffee / Berry / Orgeat', 'Cream / Egg Foam', 'No Ice (Neat)', 'Shaken', 'cinnamon', '#d6c7b2', [['Cognac',34,'#b45309'],['Dark Crème de Cacao',33,'#451a03'],['Heavy Cream',33,'#fffbeb']], 'Silky dessert classic of Cognac, dark chocolate liqueur and fresh cream.'],
+    ['pisco_sour', 'Pisco Sour', true, 'South American', 'Coupe', 'Cognac / Pisco', 'Simple / Honey / Agave', 'Cream / Egg Foam', 'No Ice (Neat)', 'Shaken', 'berry', '#fef9c3', [['Peruvian Pisco',52,'#e2e8f0'],['Fresh Lime Juice',24,'#84cc16'],['Simple Syrup',15,'#f59e0b'],['Egg White & Bitters',9,'#ffffff']], 'Peruvian grape brandy shaken frothy with lime, syrup and Angostura drops.'],
+    ['margarita', 'Margarita', true, 'Agave Classic', 'Coupe', 'Tequila / Mezcal', 'Triple Sec / Curaçao', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'lime', '#ecfccb', [['Blanco Tequila',55,'#e2e8f0'],['Triple Sec',22,'#fb923c'],['Fresh Lime Juice',23,'#84cc16']], 'Crisp blanco tequila, orange liqueur and fresh lime juice in a salt-rimmed glass.'],
+    ['tommys_margarita', "Tommy's Margarita", true, 'Modern Classic', 'Rocks Glass', 'Tequila / Mezcal', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Shaken', 'lime', '#fef9c3', [['Reposado Tequila',60,'#fde047'],['Fresh Lime Juice',25,'#84cc16'],['Agave Nectar',15,'#d97706']], 'San Francisco modern classic substituting pure agave nectar for triple sec.'],
+    ['paloma', 'Paloma', true, 'Agave Highball', 'Highball', 'Tequila / Mezcal', 'None', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'orange', '#fda4af', [['Blanco Tequila',30,'#e2e8f0'],['Grapefruit Soda / Juice',62,'#fb7185'],['Fresh Lime Juice',8,'#84cc16']], 'Mexico’s favorite refreshing highball of tequila, ruby grapefruit and lime.'],
+    ['tequila_sunrise', 'Tequila Sunrise', true, 'Highball', 'Highball', 'Tequila / Mezcal', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'orange', '#fb923c', [['Blanco Tequila',30,'#e2e8f0'],['Fresh Orange Juice',60,'#f97316'],['Grenadine',10,'#dc2626']], 'Tequila and orange juice layered with sinking pomegranate grenadine sunrise.'],
+    ['mezcal_negroni', 'Mezcal Negroni', true, 'Smoky Aperitif', 'Rocks Glass', 'Tequila / Mezcal', 'Campari / Aperol', 'None', 'Large Rock', 'Stirred', 'orange', '#b91c1c', [['Artisanal Mezcal',34,'#e2e8f0'],['Campari',33,'#ef4444'],['Sweet Vermouth',33,'#881337']], 'Smoky espadín mezcal adds campfire complexity to Campari and sweet vermouth.'],
+    ['oaxaca_of', 'Oaxaca Old Fashioned', true, 'Modern Classic', 'Rocks Glass', 'Tequila / Mezcal', 'Simple / Honey / Agave', 'Angostura / Peychaud Bitters', 'Large Rock', 'Stirred', 'orange', '#ca8a04', [['Reposado Tequila',64,'#fde047'],['Smoky Mezcal',22,'#cbd5e1'],['Agave Nectar',10,'#d97706'],['Angostura Bitters',4,'#7f1d1d']], 'Split-base reposado tequila and smoky mezcal stirred with agave and bitters.'],
+    ['mojito', 'Mojito', true, 'Cuban Classic', 'Highball', 'White / Aged Rum', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Crushed Ice', 'Built / Layered', 'mint', '#dcfce7', [['White Cuban Rum',34,'#e2e8f0'],['Fresh Lime Juice',16,'#84cc16'],['Cane Syrup & Mint',15,'#22c55e'],['Club Soda',35,'#bae6fd']], 'Havana refresher of white rum, muddled spearmint, lime, cane sugar and soda.'],
+    ['daiquiri', 'Classic Daiquiri', true, 'Rum Sour', 'Coupe', 'White / Aged Rum', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'lime', '#f7fee7', [['White Rum',62,'#e2e8f0'],['Fresh Lime Juice',23,'#84cc16'],['Simple Syrup',15,'#f59e0b']], 'Pure, razor-sharp Cuban trinity of white rum, fresh lime and cane syrup.'],
+    ['mai_tai', 'Mai Tai', true, 'Tiki Classic', 'Rocks Glass', 'White / Aged Rum', 'Coffee / Berry / Orgeat', 'Fresh Lime Juice', 'Crushed Ice', 'Shaken', 'mint', '#d97706', [['Aged Jamaican Rum',52,'#b45309'],['Fresh Lime Juice',22,'#84cc16'],['Orange Curaçao',13,'#ea580c'],['Almond Orgeat',13,'#fef3c7']], '1944 Trader Vic tiki icon uniting aged rum, lime, orange curaçao and almond orgeat.'],
+    ['pina_colada', 'Piña Colada', true, 'Tropical', 'Hurricane', 'White / Aged Rum', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Crushed Ice', 'Shaken', 'cherry', '#fef9c3', [['White Rum',28,'#e2e8f0'],['Pineapple Juice',50,'#fde047'],['Cream of Coconut',22,'#ffffff']], 'Puerto Rico’s national drink blending white rum, sweet pineapple and coconut cream.'],
+    ['zombie', 'Zombie', true, 'Tiki Classic', 'Hurricane', 'White / Aged Rum', 'Simple / Honey / Agave', 'Orange / Grapefruit / Pine', 'Crushed Ice', 'Shaken', 'mint', '#b45309', [['Blend of 3 Rums',52,'#92400e'],['Lime & Grapefruit',22,'#facc15'],['Falernum & Grenadine',18,'#dc2626'],['Absinthe & Bitters',8,'#4ade80']], 'Potent 1934 Donn Beach tiki blend of three rums, tropical citrus and spice.'],
+    ['hurricane', 'Hurricane', true, 'New Orleans', 'Hurricane', 'White / Aged Rum', 'Coffee / Berry / Orgeat', 'Fresh Lemon Juice', 'Crushed Ice', 'Shaken', 'orange', '#e11d48', [['Dark Rum',45,'#78350f'],['Passionfruit Syrup',30,'#e11d48'],['Fresh Lemon Juice',25,'#facc15']], 'Pat O’Brien’s ruby-red New Orleans hurricane of dark rum, passionfruit and lemon.'],
+    ['dark_n_stormy', "Dark 'n' Stormy", true, 'Highball', 'Highball', 'White / Aged Rum', 'None', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#92400e', [['Goslings Black Rum',32,'#78350f'],['Spicy Ginger Beer',62,'#fde68a'],['Fresh Lime',6,'#84cc16']], 'Bermuda national drink with dark rum floated dramatically over spicy ginger beer.'],
+    ['cuba_libre', 'Cuba Libre', true, 'Highball', 'Highball', 'White / Aged Rum', 'None', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#3e2215', [['Gold Rum',30,'#d97706'],['Cola',62,'#29150c'],['Fresh Lime Juice',8,'#84cc16']], 'Rum and cola elevated with a generous squeeze of fresh lime juice.'],
+    ['caipirinha', 'Caipirinha', true, 'Brazilian', 'Rocks Glass', 'White / Aged Rum', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Crushed Ice', 'Built / Layered', 'lime', '#ecfccb', [['Cachaça Sugarcane Rum',65,'#e2e8f0'],['Muddled Lime Wedges',20,'#84cc16'],['Cane Sugar',15,'#fef08a']], 'Brazil’s national cocktail muddling fresh lime and cane sugar with grassy cachaça.'],
+    ['jungle_bird', 'Jungle Bird', true, 'Modern Tiki', 'Rocks Glass', 'White / Aged Rum', 'Campari / Aperol', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Shaken', 'cherry', '#dc2626', [['Blackstrap Rum',35,'#78350f'],['Pineapple Juice',35,'#fde047'],['Campari',15,'#ef4444'],['Lime & Cane Syrup',15,'#84cc16']], '1970s Kuala Lumpur tiki favorite pairing dark rum and pineapple with bitter Campari.'],
+    ['aperol_spritz', 'Aperol Spritz', true, 'Italian Spritz', 'Coupe', 'None', 'Campari / Aperol', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'orange', '#f97316', [['Prosecco Sparkling Wine',50,'#fef08a'],['Aperol',33,'#f97316'],['Club Soda',17,'#bae6fd']], 'Venetian sunset spritz of bittersweet orange Aperol, Prosecco and a splash of soda.'],
+    ['americano', 'Americano', true, 'Aperitif', 'Highball', 'None', 'Campari / Aperol', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'orange', '#dc2626', [['Campari',35,'#ef4444'],['Sweet Vermouth',35,'#881337'],['Club Soda',30,'#bae6fd']], 'The original precursor to the Negroni: Campari and sweet vermouth topped with soda.'],
+    ['bellini', 'Bellini', true, 'Sparkling', 'Flute', 'None', 'Coffee / Berry / Orgeat', 'Soda / Tonic / Ginger Beer', 'No Ice (Neat)', 'Built / Layered', 'orange', '#fdba74', [['Prosecco',67,'#fef08a'],['White Peach Purée',33,'#fb923c']], 'Harry’s Bar Venice classic of silky white peach purée topped with chilled Prosecco.'],
+    ['mimosa', 'Mimosa', true, 'Brunch', 'Flute', 'None', 'None', 'Orange / Grapefruit / Pine', 'No Ice (Neat)', 'Built / Layered', 'orange', '#fbbf24', [['Brut Champagne',50,'#fef08a'],['Fresh Orange Juice',50,'#f97316']], 'Equal parts chilled dry sparkling wine and freshly squeezed orange juice.'],
+
+    // ================= 45 NON-ALCOHOLIC MOCKTAILS & ZERO-PROOF DRINKS =================
+    ['virgin_mojito', 'Virgin Mojito (Nojito)', false, 'Zero-Proof', 'Highball', 'Sparkling Water', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Crushed Ice', 'Built / Layered', 'mint', '#dcfce7', [['Club Soda',55,'#bae6fd'],['Fresh Lime Juice',22,'#84cc16'],['Cane Syrup & Mint',23,'#22c55e']], 'Crisp zero-proof refresher of muddled garden spearmint, lime juice, cane syrup and soda.'],
+    ['blackberry_nojito', 'Blackberry Nojito 0.0', false, 'Zero-Proof', 'Highball', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Fresh Lime Juice', 'Crushed Ice', 'Built / Layered', 'berry', '#9333ea', [['Blackberry Purée',28,'#7e22ce'],['Club Soda',45,'#bae6fd'],['Lime & Mint',27,'#4ade80']], 'Crushed blackberries, fresh lime and mint lengthened with sparkling water.'],
+    ['shirley_temple', 'Shirley Temple', false, 'Soda Fountain', 'Highball', 'Sparkling Water', 'Coffee / Berry / Orgeat', 'None', 'Cubed Ice', 'Built / Layered', 'cherry', '#f43f5e', [['Ginger Ale',82,'#fde68a'],['Pomegranate Grenadine',18,'#e11d48']], 'Iconic ruby-tinted ginger ale mocktail sweetened with real pomegranate grenadine.'],
+    ['roy_rogers', 'Roy Rogers', false, 'Soda Fountain', 'Highball', 'Sparkling Water', 'Coffee / Berry / Orgeat', 'None', 'Cubed Ice', 'Built / Layered', 'cherry', '#451a03', [['Craft Cola',84,'#29150c'],['Pomegranate Grenadine',16,'#dc2626']], 'Classic cola mocktail enriched with sweet-tart pomegranate grenadine and cherry.'],
+    ['arnold_palmer', 'Arnold Palmer', false, 'Iced Tea', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Built / Layered', 'lemon', '#d97706', [['Brewed Black Iced Tea',50,'#92400e'],['Fresh Lemonade',50,'#facc15']], 'Equal parts freshly brewed black iced tea and tart-sweet lemonade.'],
+    ['virgin_pina_colada', 'Virgin Piña Colada', false, 'Tropical 0.0%', 'Hurricane', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Crushed Ice', 'Shaken', 'cherry', '#fef9c3', [['Pineapple Juice',68,'#fde047'],['Cream of Coconut',32,'#ffffff']], 'Lush tropical blend of sweet pineapple juice and velvety cream of coconut.'],
+    ['virgin_margarita', 'Zero-Proof Margarita 0.0', false, 'Zero-Proof', 'Coupe', 'Botanical 0.0%', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'No Ice (Neat)', 'Shaken', 'lime', '#ecfccb', [['Agave Botanical 0.0%',55,'#e2e8f0'],['Fresh Lime Juice',27,'#84cc16'],['Agave & Orange Peel',18,'#f59e0b']], 'Distilled zero-proof agave spirit shaken crisp with fresh lime juice and agave nectar.'],
+    ['safe_sex_beach', 'Safe Sex on the Beach', false, 'Fruity Cooler', 'Hurricane', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Shaken', 'orange', '#fb7185', [['Cranberry Juice',40,'#e11d48'],['Orange Juice',40,'#f97316'],['White Peach Nectar',20,'#fdba74']], 'Bright zero-proof tropical cooler uniting cranberry, orange and white peach nectar.'],
+    ['virgin_mary', 'Virgin Mary', false, 'Savory 0.0%', 'Highball', 'Fruit Nectar / Juice', 'None', 'Fresh Lemon Juice', 'Cubed Ice', 'Stirred', 'olive', '#dc2626', [['Heirloom Tomato Juice',86,'#dc2626'],['Lemon, Celery & Spice',14,'#facc15']], 'Zesty spiced tomato juice rolled cold with fresh lemon, horseradish and celery salt.'],
+    ['cinderella', 'Cinderella Mocktail', false, 'Citrus Fizz', 'Hurricane', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Shaken', 'orange', '#fb923c', [['Orange & Pineapple Juice',60,'#f97316'],['Lemon & Grenadine',15,'#e11d48'],['Ginger Ale Top',25,'#fde68a']], 'Vibrant citrus medley of orange, pineapple and lemon brightened with grenadine and ginger ale.'],
+    ['virgin_mai_tai', 'Virgin Mai Tai 0.0', false, 'Tiki 0.0%', 'Rocks Glass', 'Spiced Cane 0.0%', 'Coffee / Berry / Orgeat', 'Fresh Lime Juice', 'Crushed Ice', 'Shaken', 'mint', '#d97706', [['Spiced Cane 0.0% Base',50,'#b45309'],['Fresh Lime Juice',25,'#84cc16'],['Almond Orgeat & Orange',25,'#fef3c7']], 'Alcohol-free spiced cane distillate shaken with lime, orange essence and almond orgeat.'],
+    ['zero_negroni', 'Zero-Proof Negroni 0.0', false, 'Aperitif 0.0%', 'Rocks Glass', 'Botanical 0.0%', 'Campari / Aperol', 'Angostura / Peychaud Bitters', 'Large Rock', 'Stirred', 'orange', '#dc2626', [['Juniper Botanical 0.0%',34,'#e2e8f0'],['Bitter Gentian 0.0%',33,'#ef4444'],['Herbal Rosso 0.0%',33,'#881337']], 'Complex bittersweet ruby aperitif built with zero-proof juniper, gentian and botanical rosso.'],
+    ['phony_espresso', 'Phony Espresso Martini', false, 'After-Dinner 0.0%', 'Coupe', 'Fresh Espresso', 'Simple / Honey / Agave', 'Cream / Egg Foam', 'No Ice (Neat)', 'Shaken', 'cinnamon', '#3e2215', [['Freshly Pulled Espresso',62,'#29150c'],['Spiced Oak 0.0%',23,'#92400e'],['Demerara Vanilla Syrup',15,'#f59e0b']], 'Bold hot espresso shaken cold with zero-proof oak distillate and vanilla syrup.'],
+    ['virgin_mule', 'Virgin Moscow Mule', false, 'Ginger Fizz', 'Copper Mug', 'Sparkling Water', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Built / Layered', 'lime', '#fef3c7', [['Artisanal Ginger Beer',78,'#fde68a'],['Fresh Lime Juice',15,'#84cc16'],['Ginger Syrup',7,'#f59e0b']], 'Fiery craft ginger beer and fresh lime juice served frosty in a copper mug.'],
+    ['virgin_dark_stormy', "Virgin Dark 'n' Stormy", false, 'Spiced 0.0%', 'Highball', 'Spiced Cane 0.0%', 'None', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#92400e', [['Dark Molasses 0.0%',32,'#78350f'],['Spicy Ginger Beer',60,'#fde68a'],['Fresh Lime Juice',8,'#84cc16']], 'Rich non-alcoholic spiced molasses distillate floated over ginger beer and lime.'],
+    ['virgin_paloma', 'Virgin Paloma 0.0', false, 'Citrus Fizz', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'orange', '#fda4af', [['Ruby Grapefruit Juice',52,'#fb7185'],['Club Soda',34,'#bae6fd'],['Lime & Agave Nectar',14,'#84cc16']], 'Tart pink grapefruit, fresh lime and agave lengthened with crisp club soda.'],
+    ['zero_spritz', 'Zero-Proof Aperitivo Spritz', false, 'Spritz 0.0%', 'Coupe', 'Sparkling Water', 'Campari / Aperol', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Built / Layered', 'orange', '#f97316', [['Dealcoholized Sparkling',55,'#fef08a'],['Bitter Blood-Orange 0.0%',30,'#f97316'],['Club Soda',15,'#bae6fd']], 'Bittersweet Italian blood-orange botanical aperitif topped with crisp bubbles.'],
+    ['hugo_spritz_0', 'Elderflower Hugo 0.0', false, 'Floral Spritz', 'Coupe', 'Sparkling Water', 'Coffee / Berry / Orgeat', 'Fresh Lime Juice', 'Cubed Ice', 'Built / Layered', 'mint', '#ecfccb', [['Sparkling Tonic / Brut',68,'#fef08a'],['Elderflower Cordial',20,'#fef9c3'],['Fresh Mint & Lime',12,'#4ade80']], 'Fragrant Alpine elderflower cordial with muddled spearmint, lime and sparkling bubbles.'],
+    ['virgin_bellini', 'Virgin Peach Bellini', false, 'Sparkling 0.0%', 'Flute', 'Fruit Nectar / Juice', 'None', 'Soda / Tonic / Ginger Beer', 'No Ice (Neat)', 'Built / Layered', 'orange', '#fdba74', [['Sparkling White Grape',65,'#fef08a'],['White Peach Purée',35,'#fb923c']], 'Velvety white peach purée topped with effervescent sparkling white grape.'],
+    ['virgin_french_75', 'Virgin French 75 0.0', false, 'Sparkling 0.0%', 'Flute', 'Botanical 0.0%', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'lemon', '#fef08a', [['Juniper Botanical 0.0%',28,'#e2e8f0'],['Fresh Lemon & Syrup',17,'#facc15'],['Zero-Proof Brut',55,'#fde047']], 'Botanical 0.0% gin shaken with lemon and sugar, crowned with alcohol-free sparkling brut.'],
+    ['hibiscus_agua', 'Hibiscus Agua Fresca', false, 'Agua Fresca', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Stirred', 'berry', '#be123c', [['Steeped Hibiscus Tea',74,'#be123c'],['Cane Syrup',16,'#f59e0b'],['Fresh Lime Juice',10,'#84cc16']], 'Deep crimson Agua de Jamaica steeped from dried hibiscus blossoms with lime and cane.'],
+    ['tamarind_agua', 'Tamarind Agua Fresca', false, 'Agua Fresca', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Stirred', 'lime', '#92400e', [['Tamarind Nectar',72,'#92400e'],['Cane Syrup',18,'#f59e0b'],['Fresh Lime Juice',10,'#84cc16']], 'Tangy-sweet Mexican tamarind refresher balanced with bright lime juice.'],
+    ['horchata', 'Horchata Cremosa', false, 'Agua Fresca', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Cream / Egg Foam', 'Cubed Ice', 'Shaken', 'cinnamon', '#fef3c7', [['Rice & Almond Milk',76,'#fffbeb'],['Cinnamon Cane Syrup',16,'#d97706'],['Sweet Cream Touch',8,'#ffffff']], 'Silky rice-and-almond refresher infused with Ceylon cinnamon and Madagascar vanilla.'],
+    ['watermelon_fresca', 'Watermelon Mint Fresca', false, 'Agua Fresca', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Shaken', 'mint', '#f43f5e', [['Cold-Pressed Watermelon',78,'#f43f5e'],['Fresh Lime & Mint',14,'#4ade80'],['Agave Nectar',8,'#f59e0b']], 'Juicy cold-pressed summer watermelon shaken with garden mint and fresh lime.'],
+    ['cucumber_cooler', 'Cucumber Mint Cooler', false, 'Botanical', 'Highball', 'Botanical 0.0%', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Shaken', 'mint', '#a7f3d0', [['Pressed Cucumber Juice',48,'#6ee7b7'],['Crisp Club Soda',32,'#bae6fd'],['Lime, Mint & Syrup',20,'#34d399']], 'Garden-fresh pressed cucumber and spearmint topped with effervescent club soda.'],
+    ['strawberry_basil', 'Strawberry Basil Smash 0.0', false, 'Botanical', 'Rocks Glass', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Shaken', 'berry', '#e11d48', [['Muddled Strawberries',54,'#e11d48'],['Fresh Lemon Juice',22,'#facc15'],['Sweet Basil & Syrup',24,'#22c55e']], 'Ripe strawberries muddled with aromatic sweet basil leaves, lemon and cane syrup.'],
+    ['blackberry_sage', 'Blackberry Sage Fizz', false, 'Botanical', 'Highball', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Shaken', 'berry', '#7e22ce', [['Blackberry & Sage',45,'#7e22ce'],['Club Soda',40,'#bae6fd'],['Fresh Lemon Juice',15,'#facc15']], 'Earthy garden sage and dark blackberries lengthened with crisp sparkling water.'],
+    ['peach_shrub', 'Peach Ginger Shrub', false, 'Drinking Shrub', 'Rocks Glass', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'orange', '#fb923c', [['Peach Cider Vinegar Shrub',36,'#f97316'],['Sparkling Ginger Soda',64,'#fde68a']], 'Tangy apple-cider vinegar peach drinking shrub topped with lively ginger soda.'],
+    ['apple_cider_fizz', 'Spiced Apple Cider Fizz', false, 'Orchard 0.0%', 'Rocks Glass', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'cinnamon', '#d97706', [['Pressed Orchard Cider',62,'#b45309'],['Spiced Cinnamon Syrup',13,'#92400e'],['Ginger Beer Top',25,'#fde68a']], 'Crisp pressed apple cider spiced with cinnamon and clove over sparkling ginger beer.'],
+    ['blood_orange_rosemary', 'Blood Orange Rosemary', false, 'Botanical', 'Coupe', 'Botanical 0.0%', 'Simple / Honey / Agave', 'Orange / Grapefruit / Pine', 'No Ice (Neat)', 'Shaken', 'orange', '#ef4444', [['Blood Orange Juice',55,'#ef4444'],['Rosemary Honey Syrup',20,'#f59e0b'],['Botanical 0.0% Base',25,'#e2e8f0']], 'Ruby Sicilian blood orange shaken with piney rosemary honey and botanical spirit.'],
+    ['grapefruit_thyme', 'Grapefruit Thyme Tonic', false, 'Botanical', 'Highball', 'Botanical 0.0%', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'orange', '#fda4af', [['Pink Grapefruit Juice',42,'#fb7185'],['Artisanal Tonic Water',46,'#bae6fd'],['Thyme Honey Syrup',12,'#f59e0b']], 'Tart pink grapefruit and fragrant lemon thyme lengthened with quinine tonic.'],
+    ['lavender_lemonade', 'Lavender Lemonade', false, 'Floral', 'Coupe', 'Fruit Nectar / Juice', 'Coffee / Berry / Orgeat', 'Fresh Lemon Juice', 'No Ice (Neat)', 'Shaken', 'berry', '#c084fc', [['Fresh Lemon Juice',32,'#facc15'],['Still / Sparkling Water',46,'#bae6fd'],['Culinary Lavender Syrup',22,'#a855f7']], 'Freshly squeezed lemonade infused with soothing Provence culinary lavender.'],
+    ['butterfly_pea', 'Butterfly Pea Citrus Fizz', false, 'Botanical', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Built / Layered', 'lemon', '#818cf8', [['Butterfly Pea Flower Tea',55,'#6366f1'],['Club Soda',27,'#bae6fd'],['Fresh Lemon & Syrup',18,'#facc15']], 'Indigo butterfly pea blossom tea that shifts toward violet when citrus is added.'],
+    ['yuzu_matcha', 'Yuzu Matcha Tonic', false, 'Japanese 0.0%', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lime', '#4ade80', [['Ceremonial Uji Matcha',35,'#22c55e'],['Tonic Water',45,'#bae6fd'],['Yuzu Citrus & Honey',20,'#fde047']], 'Whisked ceremonial green matcha layered over aromatic Japanese yuzu and tonic.'],
+    ['ginger_turmeric', 'Ginger Turmeric Elixir', false, 'Wellness 0.0%', 'Rocks Glass', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Shaken', 'lemon', '#f59e0b', [['Cold-Pressed Turmeric & Ginger',45,'#f59e0b'],['Fresh Lemon Juice',28,'#facc15'],['Wildflower Honey',27,'#eab308']], 'Golden anti-inflammatory elixir of pressed turmeric, ginger root, lemon and honey.'],
+    ['pineapple_jalapeno', 'Pineapple Jalapeño 0.0', false, 'Spicy 0.0%', 'Rocks Glass', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Orange / Grapefruit / Pine', 'Cubed Ice', 'Shaken', 'lime', '#fde047', [['Golden Pineapple Juice',65,'#fde047'],['Fresh Lime & Jalapeño',22,'#84cc16'],['Agave Nectar',13,'#d97706']], 'Sweet tropical pineapple balanced by crisp muddled jalapeño heat and lime.'],
+    ['coconut_lime', 'Coconut Lime Cooler', false, 'Hydrating 0.0%', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Shaken', 'lime', '#f1f5f9', [['Young Coconut Water',72,'#e2e8f0'],['Key Lime Juice',18,'#84cc16'],['Cane Syrup',10,'#f59e0b']], 'Crisp electrolyte-rich young coconut water shaken bright with key lime juice.'],
+    ['cranberry_spritz', 'Cranberry Orange Spritz', false, 'Festive 0.0%', 'Flute', 'Fruit Nectar / Juice', 'None', 'Soda / Tonic / Ginger Beer', 'No Ice (Neat)', 'Built / Layered', 'orange', '#e11d48', [['Tart Cranberry Juice',42,'#e11d48'],['Fresh Orange Juice',23,'#f97316'],['Sparkling Water',35,'#bae6fd']], 'Jewel-red cranberry and sweet navel orange topped with crisp sparkling water.'],
+    ['pomegranate_mint', 'Pomegranate Mint Cooler', false, 'Botanical', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'berry', '#be123c', [['Ruby Pomegranate Juice',52,'#be123c'],['Club Soda',34,'#bae6fd'],['Mint & Lime Syrup',14,'#34d399']], 'Antioxidant-rich pomegranate juice muddled with fresh mint and sparkling soda.'],
+    ['passionfruit_vanilla', 'Passionfruit Vanilla Fizz', false, 'Tropical 0.0%', 'Coupe', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'No Ice (Neat)', 'Shaken', 'orange', '#f59e0b', [['Passionfruit Purée',45,'#f59e0b'],['Club Soda',35,'#bae6fd'],['Madagascar Vanilla & Lime',20,'#fde047']], 'Tangy passionfruit pulp shaken with aromatic vanilla bean syrup and topped with fizz.'],
+    ['spiced_pear', 'Spiced Pear Sparkler', false, 'Autumn 0.0%', 'Flute', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'No Ice (Neat)', 'Built / Layered', 'cinnamon', '#fef08a', [['Bartlett Pear Nectar',48,'#fde68a'],['Sparkling Water',38,'#bae6fd'],['Star Anise & Lemon',14,'#d97706']], 'Orchard pear nectar infused with warming star anise, lemon and crisp bubbles.'],
+    ['lemon_verbena', 'Lemon Verbena Infusion', false, 'Herbal 0.0%', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Fresh Lemon Juice', 'Cubed Ice', 'Stirred', 'lemon', '#ecfccb', [['Steeped Lemon Verbena',68,'#bef264'],['Meyer Lemon Juice',18,'#facc15'],['Acacia Honey',14,'#f59e0b']], 'Fragrant garden lemon verbena tisane chilled with Meyer lemon and acacia honey.'],
+    ['mango_cardamom', 'Mango Cardamom Cooler', false, 'South Asian 0.0%', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Cream / Egg Foam', 'Cubed Ice', 'Shaken', 'cinnamon', '#fbbf24', [['Alphonso Mango Purée',55,'#f59e0b'],['Silky Yogurt & Cream',30,'#fffbeb'],['Green Cardamom Syrup',15,'#84cc16']], 'Velvety Alphonso mango purée shaken with aromatic green cardamom and cream.'],
+    ['mugicha_fizz', 'Roasted Barley Mugicha Fizz', false, 'Japanese 0.0%', 'Highball', 'Brewed Tea / Matcha', 'Simple / Honey / Agave', 'Soda / Tonic / Ginger Beer', 'Cubed Ice', 'Built / Layered', 'lemon', '#78350f', [['Cold-Brewed Mugicha Tea',60,'#78350f'],['Sparkling Soda',26,'#bae6fd'],['Yuzu Honey Syrup',14,'#f59e0b']], 'Nutty roasted Japanese barley tea brightened with yuzu citrus and effervescence.'],
+    ['cherry_limeade', 'Cherry Limeade Sparkler', false, 'Soda Fountain', 'Highball', 'Fruit Nectar / Juice', 'Simple / Honey / Agave', 'Fresh Lime Juice', 'Cubed Ice', 'Built / Layered', 'cherry', '#e11d48', [['Tart Morello Cherry Juice',34,'#e11d48'],['Club Soda',44,'#bae6fd'],['Key Lime & Cane Syrup',22,'#84cc16']], 'Soda-fountain favorite pairing tart Morello cherry juice, key lime and club soda.']
+  ];
+
+  const RECIPES = RAW_RECIPES.map(r => ({
+    id: r[0],
+    name: r[1],
+    alcoholic: r[2],
+    family: r[3],
+    glass: r[4],
+    base: r[5],
+    modifier: r[6],
+    accent: r[7],
+    ice: r[8],
+    method: r[9],
+    garnish: r[10],
+    hex: r[11],
+    ingredients: r[12], // Array of [name, percentage, colorHex]
+    notes: r[13]
+  }));
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* ==================== 3. SYNTHESIZED WEB AUDIO ==================== */
+  class BarSoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    boot() {
+      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    selectTone(idx = 0) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const f = 360 + idx * 55;
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.25, t + 0.06);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+    techniqueSound(method) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      if (method === 'Shaken') {
+        // 4 rhythmic ice-shaker bursts
+        [0, 0.09, 0.18, 0.27].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880 + Math.random() * 420, t + offset);
+          osc.frequency.exponentialRampToValueAtTime(320, t + offset + 0.06);
+          g.gain.setValueAtTime(0.14, t + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.07);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.075);
+        });
+      } else if (method === 'Stirred') {
+        // 3 crystal spoon-clink chimes
+        [0, 0.12, 0.24].forEach((offset, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1420 + i * 140, t + offset);
+          g.gain.setValueAtTime(0.10, t + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.11);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.12);
+        });
+      } else {
+        // Gentle pour splash
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(640, t + 0.22);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+    }
+    serveFanfare(stars = 3) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const notes = stars === 3 ? [587.33, 739.99, 880, 1174.66] : stars > 0 ? [440, 554.37, 659.25] : [260, 210];
+      notes.forEach((f, i) => {
+        const t = this.ctx.currentTime + i * 0.08;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.13, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+  }
+
+  /* ==================== 4. LIVE ANIMATED GLASSWARE RENDERER ==================== */
+  class GlassVesselRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+      this.w = 116;
+      this.h = 118;
+      this.glass = 'Rocks Glass';
+      this.ice = 'Cubed Ice';
+      this.liquidHex = null;
+      this.fillRatio = 0;
+      this.foamy = false;
+      this.bubbly = false;
+      this.garnish = 'orange';
+      this.showGarnish = false;
+      this.bubbles = [];
+      for (let i = 0; i < 16; i++) {
+        this.bubbles.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.6, spd: 0.006 + Math.random() * 0.009 });
+      }
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.startLoop();
+    }
+
+    resize() {
+      if (!this.canvas || !this.canvas.parentElement) return;
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(96, Math.round(rect.width || 116));
+      const h = Math.max(104, Math.round(rect.height || 118));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+      if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.w = w;
+      this.h = h;
+      this.draw();
+    }
+
+    updateState(opts) {
+      this.glass = opts.glass || 'Rocks Glass';
+      this.ice = opts.ice || 'No Ice (Neat)';
+      this.liquidHex = opts.liquidHex || null;
+      this.fillRatio = opts.fillRatio || 0;
+      this.foamy = !!opts.foamy;
+      this.bubbly = !!opts.bubbly;
+      this.garnish = opts.garnish || 'orange';
+      this.showGarnish = !!opts.showGarnish;
+      this.draw();
+    }
+
+    startLoop() {
+      const tick = () => {
+        if (this.liquidHex && this.bubbly) {
+          for (let i = 0; i < this.bubbles.length; i++) {
+            this.bubbles[i].y -= this.bubbles[i].spd;
+            if (this.bubbles[i].y < 0.05) {
+              this.bubbles[i].y = 0.95;
+              this.bubbles[i].x = Math.random();
+            }
+          }
+          this.draw();
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    traceBowl(ctx, cx, glass) {
+      ctx.beginPath();
+      if (glass === 'Coupe') {
+        ctx.moveTo(cx - 34, 22);
+        ctx.lineTo(cx + 34, 22);
+        ctx.bezierCurveTo(cx + 32, 54, cx + 12, 64, cx, 66);
+        ctx.bezierCurveTo(cx - 12, 64, cx - 32, 54, cx - 34, 22);
+      } else if (glass === 'Flute') {
+        ctx.moveTo(cx - 14, 14);
+        ctx.lineTo(cx + 14, 14);
+        ctx.lineTo(cx + 10, 74);
+        ctx.bezierCurveTo(cx + 6, 78, cx - 6, 78, cx - 10, 74);
+      } else if (glass === 'Hurricane') {
+        ctx.moveTo(cx - 22, 16);
+        ctx.bezierCurveTo(cx - 14, 34, cx - 28, 56, cx - 22, 80);
+        ctx.bezierCurveTo(cx - 14, 88, cx + 14, 88, cx + 22, 80);
+        ctx.bezierCurveTo(cx + 28, 56, cx + 14, 34, cx + 22, 16);
+      } else if (glass === 'Rocks Glass') {
+        ctx.moveTo(cx - 28, 28);
+        ctx.lineTo(cx + 28, 28);
+        ctx.lineTo(cx + 24, 92);
+        ctx.lineTo(cx - 24, 92);
+      } else {
+        // Highball or Copper Mug
+        ctx.moveTo(cx - 21, 16);
+        ctx.lineTo(cx + 21, 16);
+        ctx.lineTo(cx + 19, 96);
+        ctx.lineTo(cx - 19, 96);
+      }
+      ctx.closePath();
+    }
+
+    draw() {
+      if (!this.ctx) return;
+      const ctx = this.ctx;
+      const w = this.w;
+      const h = this.h;
+      const cx = w * 0.5;
+      ctx.clearRect(0, 0, w, h);
+
+      const g = this.glass;
+      const isStemmed = (g === 'Coupe' || g === 'Flute' || g === 'Hurricane');
+      const bowlTop = g === 'Coupe' ? 22 : g === 'Flute' ? 14 : g === 'Hurricane' ? 16 : g === 'Rocks Glass' ? 28 : 16;
+      const bowlBot = g === 'Coupe' ? 66 : g === 'Flute' ? 77 : g === 'Hurricane' ? 86 : g === 'Rocks Glass' ? 92 : 96;
+      const bowlH = bowlBot - bowlTop;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(180, 185, 200, 0.55)';
+      ctx.fillStyle = 'rgba(180, 185, 200, 0.16)';
+      ctx.lineWidth = 1.6;
+
+      // Stem or Heavy Base
+      if (isStemmed) {
+        ctx.fillRect(cx - 2, bowlBot, 4, 98 - bowlBot);
+        ctx.beginPath();
+        ctx.ellipse(cx, 99, 18, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const hw = g === 'Rocks Glass' ? 24 : 19;
+        ctx.fillRect(cx - hw, bowlBot, hw * 2, 6);
+      }
+
+      // Clip interior of glass
+      this.traceBowl(ctx, cx, g);
+      ctx.save();
+      ctx.clip();
+
+      // Liquid
+      if (this.liquidHex && this.fillRatio > 0) {
+        const liqH = bowlH * this.fillRatio;
+        const liqTop = bowlBot - liqH;
+        ctx.fillStyle = this.liquidHex;
+        ctx.globalAlpha = 0.88;
+        ctx.fillRect(0, liqTop, w, liqH + 2);
+        ctx.globalAlpha = 1;
+
+        // Shaken aeration foam layer
+        if (this.foamy) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.fillRect(0, liqTop - 2, w, 6);
+        }
+
+        // Effervescent bubbles
+        if (this.bubbly) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          for (let i = 0; i < this.bubbles.length; i++) {
+            const b = this.bubbles[i];
+            const bx = (cx - 20) + b.x * 40;
+            const by = liqTop + b.y * Math.max(6, liqH - 2);
+            ctx.beginPath();
+            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Ice rendering inside bowl
+      if (this.ice && this.ice !== 'No Ice (Neat)') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1;
+        if (this.ice === 'Large Rock') {
+          ctx.beginPath();
+          ctx.arc(cx, bowlBot - 22, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (this.ice === 'Crushed Ice') {
+          for (let i = 0; i < 14; i++) {
+            const ix = cx - 18 + (i % 5) * 8;
+            const iy = bowlTop + 10 + Math.floor(i / 5) * 14;
+            ctx.fillRect(ix, iy, 6, 6);
+          }
+        } else {
+          ctx.fillRect(cx - 14, bowlTop + 16, 12, 12);
+          ctx.strokeRect(cx - 14, bowlTop + 16, 12, 12);
+          ctx.fillRect(cx + 2, bowlTop + 26, 12, 12);
+          ctx.strokeRect(cx + 2, bowlTop + 26, 12, 12);
+        }
+      }
+
+      ctx.restore();
+
+      // Glass Outline
+      this.traceBowl(ctx, cx, g);
+      ctx.strokeStyle = g === 'Copper Mug' ? '#d97706' : 'rgba(210, 215, 230, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Garnish when technique completed
+      if (this.showGarnish) {
+        const gx = cx + 20;
+        const gy = bowlTop;
+        ctx.beginPath();
+        if (this.garnish === 'lime') { ctx.fillStyle = '#4ade80'; ctx.arc(gx, gy, 7, 0, Math.PI * 2); ctx.fill(); }
+        else if (this.garnish === 'orange') { ctx.fillStyle = '#fb923c'; ctx.arc(gx, gy, 7, 0, Math.PI * 2); ctx.fill(); }
+        else if (this.garnish === 'lemon') { ctx.fillStyle = '#facc15'; ctx.arc(gx, gy, 7, 0, Math.PI * 2); ctx.fill(); }
+        else if (this.garnish === 'mint') { ctx.fillStyle = '#34d399'; ctx.ellipse(gx - 2, gy - 2, 7, 4, -0.5, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = '#e11d48'; ctx.arc(gx - 2, gy - 1, 5, 0, Math.PI * 2); ctx.fill(); }
+      }
+
+      ctx.restore();
+    }
+  }
+
+  /* ==================== 5. GAME STATE, RANKS, BOUNTIES & ACHIEVEMENTS ==================== */
+  const RANKS = [
+    { name: 'Barback',              xp: 0 },
+    { name: 'Apprentice Bartender', xp: 120 },
+    { name: 'Craft Mixologist',     xp: 280 },
+    { name: 'Head Sommelier',       xp: 500 },
+    { name: 'Zero-Proof Alchemist', xp: 800 },
+    { name: 'Speakeasy Director',   xp: 1200 },
+    { name: 'Master of Libations',  xp: 1750 },
+    { name: 'Grand Mixologist',     xp: 2500 }
+  ];
+
+  const BADGES = [
+    { id: 'first',     label: 'First Serve' },
+    { id: 'perfect6',  label: '6/6 Spec' },
+    { id: 'streak3',   label: '3× Rush' },
+    { id: 'streak6',   label: '6× Fever' },
+    { id: 'stage5',    label: 'Round 5' },
+    { id: 'stage12',   label: 'Round 12' },
+    { id: 'tips300',   label: '$300 Tips' },
+    { id: 'daily',     label: 'Daily Spec' },
+    { id: 'nohint',    label: 'Pure Palate' },
+    { id: 'zeroproof', label: '0.0% Craft' },
+    { id: 'shaker',    label: 'Hard Shake' },
+    { id: 'book10',    label: '10 Recipes' }
+  ];
+
+  const state = {
+    mode: 'shift',          // 'shift' | 'freepour' | 'rush' | 'daily'
+    menuFilter: 'all',      // 'all' | 'alcoholic' | 'mocktail'
+    theme: 'theme-speakeasy',
+    soundOn: true,
+    animOn: true,
+    cluesOn: true,
+    stage: 1,
+    tips: 120,
+    xp: 0,
+    streak: 0,
+    rushTime: 90,
+    rushTimerId: null,
+    solvedIds: [],
+    unlockedBadges: [],
+    recentIds: [],
+    quests: [
+      { id: 'q_serve', text: 'Serve 3 approved drinks', progress: 0, target: 3, reward: 45, claimed: false },
+      { id: 'q_zero',  text: 'Craft 2 Zero-Proof mocktails', progress: 0, target: 2, reward: 55, claimed: false },
+      { id: 'q_perf',  text: 'Hit 6/6 perfect specs twice', progress: 0, target: 2, reward: 65, claimed: false }
+    ],
+    seedCode: 'MX3-BAR001',
+    targetDrink: RECIPES[0],
+    roundOptions: {},       // { glass: [...], base: [...], modifier: [...], accent: [...], ice: [...], method: [...] }
+    eliminatedOpts: {},     // { glass: Set, ... }
+    selections: {},         // { glass: 'Rocks Glass', ... }
+    techniqueDone: false,
+    evaluated: false,
+    usedHint: false,
+    refFilter: 'all',
+    refSearch: '',
+    activeSheetDrink: null
+  };
+
+  function saveState() {
+    try {
+      localStorage.setItem('mixology_lab_v3', JSON.stringify({
+        mode: state.mode,
+        menuFilter: state.menuFilter,
+        theme: state.theme,
+        soundOn: state.soundOn,
+        animOn: state.animOn,
+        cluesOn: state.cluesOn,
+        stage: state.stage,
+        tips: state.tips,
+        xp: state.xp,
+        streak: state.streak,
+        solvedIds: state.solvedIds,
+        unlockedBadges: state.unlockedBadges,
+        recentIds: state.recentIds.slice(-24),
+        quests: state.quests
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('mixology_lab_v3');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data && typeof data === 'object') Object.assign(state, data);
+    } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = byId('toast-pill');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* ==================== 6. ROUND GENERATOR (UP TO 4 OPTIONS PER CATEGORY, <4 WHEN APPLICABLE) ==================== */
+  function pickOptionsForCategory(pool, correctVal, rng) {
+    // If pool has <= 4 options (e.g. Creation Method has 3: Shaken, Stirred, Built / Layered), return all of them!
+    if (pool.length <= 4) {
+      return pool.slice();
+    }
+    const others = pool.filter(item => item !== correctVal);
+    // Deterministic Fisher-Yates shuffle
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    const chosen = [correctVal, others[0], others[1], others[2]];
+    for (let i = chosen.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+    }
+    return chosen;
+  }
+
+  function startDrinkRound(forceNew = true, customSeed = null, explicitDrink = null) {
+    state.selections = {};
+    state.eliminatedOpts = {};
+    state.techniqueDone = false;
+    state.evaluated = false;
+    state.usedHint = false;
+
+    const isDaily = state.mode === 'daily' && !customSeed && !explicitDrink;
+    const seedStr = customSeed
+      ? String(customSeed).trim().toUpperCase()
+      : isDaily
+        ? 'MIXOLOGYV3-' + getTodayKey()
+        : generateSeedCode();
+
+    state.seedCode = seedStr;
+    const rng = (isDaily || customSeed) ? createSeededRng(seedStr) : Math.random;
+
+    let drink = explicitDrink;
+    if (!drink) {
+      let pool = RECIPES.filter(d => {
+        if (state.menuFilter === 'alcoholic') return d.alcoholic;
+        if (state.menuFilter === 'mocktail') return !d.alcoholic;
+        return true;
+      });
+      if (pool.length === 0) pool = RECIPES.slice();
+
+      let fresh = pool.filter(d => !state.recentIds.includes(d.id));
+      if (fresh.length === 0) {
+        state.recentIds = [];
+        fresh = pool.slice();
+      }
+      drink = fresh[Math.floor(rng() * fresh.length)];
+      if (!isDaily && !customSeed && forceNew) {
+        state.recentIds.push(drink.id);
+        if (state.recentIds.length > 24) state.recentIds.shift();
+      }
+    }
+
+    state.targetDrink = drink;
+
+    // Build 4 options (or <4 when pool has fewer) for each of the 6 categories
+    state.roundOptions = {};
+    CATEGORY_DEFS.forEach(cat => {
+      const rawPool = cat.key === 'base'
+        ? (drink.alcoholic ? cat.poolAlcoholic : cat.poolMocktail)
+        : cat.pool;
+      state.roundOptions[cat.key] = pickOptionsForCategory(rawPool, drink[cat.key], rng);
+      state.eliminatedOpts[cat.key] = new Set();
+    });
+
+    const seedInp = byId('seed-input');
+    if (seedInp) seedInp.value = state.seedCode;
+  }
+
+  /* ==================== 7. UI RENDERING ==================== */
+  const sound = new BarSoundEngine();
+  let glassCanvasRenderer = null;
+
+  function renderCraftingGrid() {
+    const grid = byId('crafting-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    const d = state.targetDrink;
+    CATEGORY_DEFS.forEach(cat => {
+      const opts = state.roundOptions[cat.key] || [];
+      const chosen = state.selections[cat.key] || null;
+      const elimSet = state.eliminatedOpts[cat.key] || new Set();
+
+      const block = document.createElement('div');
+      block.className = 'cat-block';
+      if (state.evaluated) {
+        block.classList.add(chosen === d[cat.key] ? 'cat-correct' : 'cat-wrong');
+      }
+
+      const header = document.createElement('div');
+      header.className = 'cat-header';
+      header.innerHTML = `
+        <span class="cat-title"><svg class="ic" viewBox="0 0 24 24">${cat.icon}</svg>${cat.label}</span>
+        <span class="cat-selected-lbl">${chosen || 'Choose...'}</span>
+      `;
+      block.appendChild(header);
+
+      const row = document.createElement('div');
+      row.className = 'opt-row' + (opts.length === 3 ? ' cols-3' : opts.length === 2 ? ' cols-2' : '');
+
+      opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        if (chosen === optText) btn.classList.add('selected');
+        if (elimSet.has(optText)) btn.classList.add('eliminated');
+
+        if (state.evaluated) {
+          if (optText === d[cat.key]) btn.classList.add('reveal-correct');
+          else if (chosen === optText) btn.classList.add('reveal-wrong');
+        }
+
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          if (state.evaluated) return;
+          state.selections[cat.key] = optText;
+          if (cat.key === 'method') {
+            state.techniqueDone = false;
+          }
+          sound.selectTone(idx);
+          renderAll();
+        });
+        row.appendChild(btn);
+      });
+
+      block.appendChild(row);
+      grid.appendChild(block);
+    });
+  }
+
+  function renderAll() {
+    const d = state.targetDrink;
+
+    // Order Ticket
+    setText('lbl-drink-name', d.name);
+    const abvEl = byId('badge-drink-abv');
+    if (abvEl) {
+      abvEl.textContent = d.alcoholic ? 'ALCOHOLIC' : '0.0% ZERO-PROOF';
+      abvEl.className = 'abv-badge ' + (d.alcoholic ? 'spirit' : 'zero-proof');
+    }
+    setStyle('target-color-dot', 'backgroundColor', d.hex);
+    setText('lbl-tasting-clue', state.cluesOn ? d.notes : `${d.family} · Match all 6 bar specifications`);
+
+    // 6 Spec Progress Dots
+    const dotsEl = byId('spec-dots');
+    let filledCount = 0;
+    let correctCount = 0;
+    if (dotsEl) {
+      Array.from(dotsEl.children).forEach((dot, idx) => {
+        const key = CATEGORY_DEFS[idx].key;
+        const val = state.selections[key];
+        if (val) filledCount++;
+        if (val === d[key]) correctCount++;
+        dot.classList.toggle('filled', !!val && !state.evaluated);
+        dot.classList.toggle('verified', state.evaluated && val === d[key]);
+      });
+    }
+    setText('lbl-spec-status', state.evaluated ? `${correctCount} / 6 Verified` : `${filledCount} / 6 Specs`);
+
+    // Live Glass Canvas Update
+    const chosenGlass = state.selections.glass || d.glass;
+    const chosenIce = state.selections.ice || 'No Ice (Neat)';
+    const chosenMethod = state.selections.method || '';
+    const hasLiquid = !!(state.selections.base || state.selections.modifier || state.selections.accent);
+    const fillRatio = clamp((filledCount / 6) * 0.85, hasLiquid ? 0.35 : 0, 0.85);
+    const isBubbly = (state.selections.accent || '').includes('Soda') || chosenGlass === 'Flute';
+
+    if (glassCanvasRenderer) {
+      glassCanvasRenderer.updateState({
+        glass: chosenGlass,
+        ice: chosenIce,
+        liquidHex: hasLiquid ? d.hex : null,
+        fillRatio,
+        foamy: chosenMethod === 'Shaken' && state.techniqueDone,
+        bubbly: isBubbly,
+        garnish: d.garnish,
+        showGarnish: state.techniqueDone
+      });
+    }
+    setText('lbl-glass-caption', state.selections.glass ? chosenGlass.toUpperCase() : 'SELECT GLASS');
+
+    // HUD Pills
+    const stageStr = state.mode === 'freepour' ? '∞' : state.mode === 'daily' ? 'D' : String(state.stage);
+    setText('hud-stage-val', stageStr);
+    setText('hud-tips-val', String(state.tips));
+    setText('hud-streak-val', (1 + Math.min(state.streak, 6) * 0.5).toFixed(1) + '×');
+
+    const streakPill = byId('pill-streak');
+    if (streakPill) streakPill.classList.toggle('streak-hot', state.streak >= 2);
+
+    const rushPill = byId('pill-rush');
+    if (rushPill) {
+      rushPill.classList.toggle('active', state.mode === 'rush');
+      setText('hud-rush-val', state.rushTime + 's');
+    }
+
+    // Technique Button & Serve Button
+    const techBtn = byId('btn-technique');
+    const serveBtn = byId('btn-serve');
+    const hintBtn = byId('btn-hint');
+
+    if (techBtn) {
+      techBtn.disabled = !chosenMethod || state.evaluated;
+      techBtn.classList.toggle('performed', state.techniqueDone);
+      if (!chosenMethod) setText('lbl-technique-btn', 'Pick Method');
+      else if (chosenMethod === 'Shaken') setText('lbl-technique-btn', state.techniqueDone ? 'Shaken ✓' : 'Shake Tin!');
+      else if (chosenMethod === 'Stirred') setText('lbl-technique-btn', state.techniqueDone ? 'Stirred ✓' : 'Stir Glass!');
+      else setText('lbl-technique-btn', state.techniqueDone ? 'Built ✓' : 'Build Pour!');
+    }
+
+    if (serveBtn) {
+      const allSelected = filledCount === 6;
+      serveBtn.disabled = !allSelected;
+      serveBtn.classList.toggle('ready', allSelected && state.techniqueDone);
+      setText('lbl-serve-btn', state.techniqueDone ? 'Serve Drink' : 'Serve Now');
+    }
+
+    if (hintBtn) {
+      hintBtn.disabled = state.tips < 20 || state.evaluated;
+    }
+
+    renderCraftingGrid();
+    renderDrawerData();
+  }
+
+  function renderDrawerData() {
+    let curRank = RANKS[0];
+    let nextRank = RANKS[1] || RANKS[0];
+    for (let i = 0; i < RANKS.length; i++) {
+      if (state.xp >= RANKS[i].xp) {
+        curRank = RANKS[i];
+        nextRank = RANKS[i + 1] || RANKS[i];
+      }
+    }
+    setText('lbl-rank-name', curRank.name);
+    const span = Math.max(1, nextRank.xp - curRank.xp);
+    const pct = nextRank === curRank ? 100 : Math.min(100, Math.round(((state.xp - curRank.xp) / span) * 100));
+    setText('lbl-rank-xp', state.xp + ' XP');
+    setStyle('xp-bar-fill', 'width', pct + '%');
+
+    setText('lbl-unlocked-count', String(state.solvedIds.length));
+
+    document.querySelectorAll('#mode-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('#filter-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.filter === state.menuFilter);
+    });
+    document.querySelectorAll('#theme-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.theme === state.theme);
+    });
+
+    setText('lbl-sound', state.soundOn ? 'On' : 'Off');
+    setText('lbl-haptics', state.animOn ? 'On' : 'Off');
+    setText('lbl-clues', state.cluesOn ? 'On' : 'Off');
+    byId('btn-toggle-sound')?.classList.toggle('active', state.soundOn);
+    byId('btn-toggle-haptics')?.classList.toggle('active', state.animOn);
+    byId('btn-toggle-clues')?.classList.toggle('active', state.cluesOn);
+
+    // Session Bounties
+    const qList = byId('quests-list');
+    let hasClaimable = false;
+    if (qList) {
+      qList.innerHTML = '';
+      state.quests.forEach(q => {
+        const done = q.progress >= q.target;
+        if (done && !q.claimed) hasClaimable = true;
+        const row = document.createElement('div');
+        row.className = 'quest-item';
+        row.innerHTML = `<span>${q.text} (${Math.min(q.progress, q.target)}/${q.target})</span>`;
+        const btn = document.createElement('button');
+        btn.className = 'quest-claim-btn';
+        btn.textContent = q.claimed ? 'Done' : done ? `+$${q.reward}` : `$${q.reward}`;
+        btn.disabled = !done || q.claimed;
+        btn.addEventListener('click', () => {
+          if (done && !q.claimed) {
+            q.claimed = true;
+            state.tips += q.reward;
+            sound.serveFanfare(2);
+            showToast(`+$${q.reward} Tips claimed!`);
+            saveState();
+            renderAll();
+          }
+        });
+        row.appendChild(btn);
+        qList.appendChild(row);
+      });
+    }
+    byId('menu-dot')?.classList.toggle('active', hasClaimable);
+
+    // Badges
+    setText('lbl-ach-count', state.unlockedBadges.length + '/' + BADGES.length);
+    const aGrid = byId('ach-grid');
+    if (aGrid) {
+      aGrid.innerHTML = '';
+      BADGES.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'ach-badge' + (state.unlockedBadges.includes(b.id) ? ' unlocked' : '');
+        div.textContent = b.label;
+        aGrid.appendChild(div);
+      });
+    }
+  }
+
+  /* ==================== 8. REFERENCE BOOK & SINGLE SPEC SHEET ==================== */
+  function openSingleRecipeSheet(drink) {
+    state.activeSheetDrink = drink;
+    setStyle('sheet-swatch', 'backgroundColor', drink.hex);
+    setText('sheet-title', drink.name);
+    const abvEl = byId('sheet-abv');
+    if (abvEl) {
+      abvEl.textContent = drink.alcoholic ? 'ALCOHOLIC' : '0.0% ZERO-PROOF';
+      abvEl.className = 'abv-badge ' + (drink.alcoholic ? 'spirit' : 'zero-proof');
+    }
+    setText('sheet-family', drink.family);
+    setText('sheet-glass', drink.glass);
+    setText('sheet-ice', drink.ice);
+    setText('sheet-method', drink.method);
+    setText('sheet-garnish', drink.garnish.charAt(0).toUpperCase() + drink.garnish.slice(1));
+    setText('sheet-notes', drink.notes);
+
+    // Percentage Composition Bar + List
+    const barEl = byId('sheet-pct-bar');
+    const listEl = byId('sheet-pct-list');
+    if (barEl && listEl) {
+      barEl.innerHTML = '';
+      listEl.innerHTML = '';
+      drink.ingredients.forEach(([ingName, pct, color]) => {
+        const seg = document.createElement('div');
+        seg.className = 'pct-seg';
+        seg.style.width = pct + '%';
+        seg.style.backgroundColor = color;
+        barEl.appendChild(seg);
+
+        const row = document.createElement('div');
+        row.className = 'pct-legend-row';
+        row.innerHTML = `
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <i style="width:9px;height:9px;border-radius:50%;background:${color};display:inline-block;"></i>
+            ${ingName}
+          </span>
+          <span style="color:var(--accent-gold);font-weight:900;">${pct}%</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    byId('spec-sheet-modal')?.classList.add('open');
+  }
+
+  function renderReferenceBook() {
+    const listEl = byId('ref-scroll-list');
+    if (!listEl) return;
+    const q = (state.refSearch || '').trim().toLowerCase();
+
+    const filtered = RECIPES.filter(d => {
+      const isSolved = state.solvedIds.includes(d.id);
+      if (state.refFilter === 'alcoholic' && !d.alcoholic) return false;
+      if (state.refFilter === 'mocktail' && d.alcoholic) return false;
+      if (state.refFilter === 'solved' && !isSolved) return false;
+      if (!q) return true;
+      const hay = `${d.name} ${d.family} ${d.base} ${d.modifier} ${d.method} ${d.glass}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    listEl.innerHTML = '';
+    filtered.forEach(d => {
+      const isSolved = state.solvedIds.includes(d.id);
+      const card = document.createElement('div');
+      card.className = 'ref-entry-card' + (isSolved ? '' : ' locked-entry');
+
+      const pctSummary = d.ingredients.map(([n, p]) => `${p}% ${n}`).join(' • ');
+
+      card.innerHTML = `
+        <div class="ref-entry-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="ref-swatch" style="background:${d.hex};"></span>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.name}</div>
+              <div style="font-size:10px;font-weight:700;color:var(--ink-muted);">${d.alcoholic ? 'Alcoholic' : '0.0% NA'} · ${d.method} · ${d.glass}</div>
+            </div>
+          </div>
+          <span class="abv-badge ${isSolved ? 'zero-proof' : 'spirit'}">${isSolved ? 'SOLVED' : 'SPEC'}</span>
+        </div>
+        <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${pctSummary}
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        openSingleRecipeSheet(d);
+      });
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ==================== 9. BAR ACTIONS, HINT & SERVE EVALUATION ==================== */
+  function unlockBadge(id) {
+    if (!state.unlockedBadges.includes(id)) state.unlockedBadges.push(id);
+  }
+
+  function handleBarHint() {
+    if (state.tips < 20 || state.evaluated) return;
+    const d = state.targetDrink;
+    // Find a category that is not yet solved and has >1 non-eliminated wrong option
+    const candidates = CATEGORY_DEFS.filter(cat => {
+      const opts = state.roundOptions[cat.key] || [];
+      const elim = state.eliminatedOpts[cat.key] || new Set();
+      const remainingWrong = opts.filter(o => o !== d[cat.key] && !elim.has(o));
+      return state.selections[cat.key] !== d[cat.key] && remainingWrong.length > 0;
+    });
+
+    if (candidates.length === 0) {
+      showToast('All remaining specs are narrowed down!');
+      return;
+    }
+
+    state.tips -= 20;
+    state.usedHint = true;
+    const targetCat = candidates[0];
+    const opts = state.roundOptions[targetCat.key];
+    const elim = state.eliminatedOpts[targetCat.key];
+    const wrongOpts = opts.filter(o => o !== d[targetCat.key] && !elim.has(o));
+    wrongOpts.slice(0, 2).forEach(w => elim.add(w));
+
+    sound.selectTone(4);
+    showToast(`Hint: Eliminated wrong choices in ${targetCat.label.replace(/^\d+\.\s*/, '')}`);
+    saveState();
+    renderAll();
+  }
+
+  function handlePerformTechnique() {
+    const method = state.selections.method;
+    if (!method || state.evaluated) return;
+    state.techniqueDone = true;
+    sound.techniqueSound(method);
+
+    const btn = byId('btn-technique');
+    if (btn && state.animOn) {
+      btn.classList.remove('anim-shake');
+      void btn.offsetWidth;
+      btn.classList.add('anim-shake');
+    }
+    showToast(`${method} technique applied!`);
+    renderAll();
+  }
+
+  function handleServeDrink() {
+    const d = state.targetDrink;
+    const filled = CATEGORY_DEFS.filter(c => !!state.selections[c.key]).length;
+    if (filled < 6) {
+      showToast('Select all 6 bar specs first!');
+      return;
+    }
+
+    state.evaluated = true;
+    let correctSpecs = 0;
+    CATEGORY_DEFS.forEach(c => {
+      if (state.selections[c.key] === d[c.key]) correctSpecs++;
+    });
+
+    const techBonus = state.techniqueDone ? 10 : 0;
+    const pctScore = Math.min(100, Math.round((correctSpecs / 6) * 90 + techBonus));
+    const passed = correctSpecs >= 4;
+
+    let stars = 0;
+    if (passed) {
+      if (correctSpecs === 6 && state.techniqueDone) stars = 3;
+      else if (correctSpecs >= 5) stars = 2;
+      else stars = 1;
+    }
+
+    let tipsEarned = 0;
+    let xpEarned = 0;
+
+    if (passed) {
+      if (!state.solvedIds.includes(d.id)) {
+        state.solvedIds.push(d.id);
+      }
+      state.streak += 1;
+      const mult = 1 + Math.min(state.streak, 6) * 0.5;
+      tipsEarned = Math.round((20 + stars * 12) * mult);
+      xpEarned = Math.round((25 + stars * 15) * mult);
+      state.tips += tipsEarned;
+      state.xp += xpEarned;
+
+      if (state.mode === 'rush') {
+        state.rushTime = Math.min(120, state.rushTime + 8);
+      }
+      if (state.mode === 'daily') unlockBadge('daily');
+
+      state.quests[0].progress += 1;
+      if (!d.alcoholic) state.quests[1].progress += 1;
+      if (correctSpecs === 6) state.quests[2].progress += 1;
+
+      unlockBadge('first');
+      if (correctSpecs === 6) unlockBadge('perfect6');
+      if (state.streak >= 3) unlockBadge('streak3');
+      if (state.streak >= 6) unlockBadge('streak6');
+      if (state.stage >= 5) unlockBadge('stage5');
+      if (state.stage >= 12) unlockBadge('stage12');
+      if (state.tips >= 300) unlockBadge('tips300');
+      if (!state.usedHint && stars >= 2) unlockBadge('nohint');
+      if (!d.alcoholic) unlockBadge('zeroproof');
+      if (d.method === 'Shaken' && state.techniqueDone) unlockBadge('shaker');
+      if (state.solvedIds.length >= 10) unlockBadge('book10');
+    } else {
+      state.streak = 0;
+    }
+
+    sound.serveFanfare(stars);
+    saveState();
+    renderAll();
+
+    setText('res-title', passed ? `${d.name} Approved!` : 'Spec Mismatch');
+    setText('res-score', `${pctScore}% Match`);
+    setStyle('res-score', 'color', passed ? 'var(--accent-teal)' : 'var(--accent-crimson)');
+    setText('res-breakdown', `${correctSpecs} / 6 Bar Specs Verified · ${d.method} (${d.glass})`);
+    setText('res-reward', passed ? `+$${tipsEarned} Tips • +${xpEarned} XP • Recipe Unlocked!` : 'Need at least 4 / 6 specs to pass');
+
+    const starsEl = byId('res-stars');
+    if (starsEl) {
+      Array.from(starsEl.children).forEach((s, i) => s.classList.toggle('lit', i < stars));
+    }
+
+    const nextBtn = byId('btn-res-next');
+    if (nextBtn) nextBtn.textContent = passed ? 'Next Ticket' : 'New Ticket';
+
+    byId('result-modal')?.classList.add('open');
+  }
+
+  function startRushTimer() {
+    clearInterval(state.rushTimerId);
+    if (state.mode !== 'rush') return;
+    state.rushTime = 90;
+    state.rushTimerId = setInterval(() => {
+      state.rushTime = Math.max(0, state.rushTime - 1);
+      setText('hud-rush-val', state.rushTime + 's');
+      if (state.rushTime === 0) {
+        clearInterval(state.rushTimerId);
+        showToast('Speed Rail Shift Over! Resetting 90s');
+        state.rushTime = 90;
+        startDrinkRound(true);
+        renderAll();
+        startRushTimer();
+      }
+    }, 1000);
+  }
+
+  function applyTheme() {
+    const t = state.theme === 'theme-obsidian' ? 'theme-speakeasy' : (state.theme || 'theme-speakeasy');
+    state.theme = t;
+    const m = state.animOn ? '' : 'reduced-motion';
+    document.documentElement.className = t;
+    document.body.className = `${t} ${m}`.trim();
+  }
+
+  function copySeed(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Seed copied')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    } catch (e) { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Seed copied');
+    } catch (e) { showToast(text); }
+  }
+
+  /* ==================== 10. EVENT BINDINGS & BOOT ==================== */
+  function bindEvents() {
+    const drawer = byId('menu-drawer');
+    const backdrop = byId('drawer-backdrop');
+    const openDrawer = () => { drawer?.classList.add('open'); backdrop?.classList.add('open'); };
+    const closeDrawer = () => { drawer?.classList.remove('open'); backdrop?.classList.remove('open'); };
+
+    byId('btn-menu')?.addEventListener('click', openDrawer);
+    byId('btn-close-drawer')?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+
+    byId('btn-hint')?.addEventListener('click', handleBarHint);
+    byId('btn-clear-specs')?.addEventListener('click', () => {
+      if (state.evaluated) return;
+      state.selections = {};
+      state.techniqueDone = false;
+      sound.selectTone(1);
+      showToast('Cleared bar selections');
+      renderAll();
+    });
+    byId('btn-technique')?.addEventListener('click', handlePerformTechnique);
+    byId('btn-serve')?.addEventListener('click', handleServeDrink);
+
+    // Reference Book Open/Close
+    const openRefBook = () => {
+      closeDrawer();
+      renderReferenceBook();
+      byId('refbook-modal')?.classList.add('open');
+    };
+    byId('btn-open-ref')?.addEventListener('click', openRefBook);
+    byId('btn-drawer-ref')?.addEventListener('click', openRefBook);
+    byId('btn-close-refbook')?.addEventListener('click', () => byId('refbook-modal')?.classList.remove('open'));
+    byId('btn-close-sheet')?.addEventListener('click', () => byId('spec-sheet-modal')?.classList.remove('open'));
+
+    byId('ref-search-input')?.addEventListener('input', e => {
+      state.refSearch = e.target.value || '';
+      renderReferenceBook();
+    });
+
+    document.querySelectorAll('#ref-filter-row .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.refFilter = btn.dataset.rfilter;
+        document.querySelectorAll('#ref-filter-row .choice-card').forEach(b => b.classList.toggle('active', b === btn));
+        renderReferenceBook();
+      });
+    });
+
+    byId('btn-sheet-practice')?.addEventListener('click', () => {
+      if (!state.activeSheetDrink) return;
+      byId('spec-sheet-modal')?.classList.remove('open');
+      byId('refbook-modal')?.classList.remove('open');
+      byId('result-modal')?.classList.remove('open');
+      startDrinkRound(false, null, state.activeSheetDrink);
+      renderAll();
+      showToast(`Practicing ${state.activeSheetDrink.name}`);
+    });
+
+    // Post-Solve Result Modal Actions
+    byId('btn-res-spec')?.addEventListener('click', () => {
+      openSingleRecipeSheet(state.targetDrink);
+    });
+
+    byId('btn-res-retry')?.addEventListener('click', () => {
+      byId('result-modal')?.classList.remove('open');
+      state.selections = {};
+      state.eliminatedOpts = {};
+      state.techniqueDone = false;
+      state.evaluated = false;
+      renderAll();
+    });
+
+    byId('btn-res-next')?.addEventListener('click', () => {
+      byId('result-modal')?.classList.remove('open');
+      if (state.mode === 'shift' && state.streak > 0) state.stage += 1;
+      startDrinkRound(true);
+      saveState();
+      renderAll();
+    });
+
+    // Drawer Controls
+    document.querySelectorAll('#mode-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        startDrinkRound(true);
+        startRushTimer();
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+    });
+
+    document.querySelectorAll('#filter-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.menuFilter = btn.dataset.filter;
+        startDrinkRound(true);
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+    });
+
+    document.querySelectorAll('#theme-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        applyTheme();
+        saveState();
+        renderAll();
+      });
+    });
+
+    byId('btn-reroll')?.addEventListener('click', () => {
+      startDrinkRound(true);
+      renderAll();
+      closeDrawer();
+      showToast('New drink ticket dealt');
+    });
+
+    byId('btn-copy-seed')?.addEventListener('click', () => copySeed(state.seedCode));
+    byId('btn-load-seed')?.addEventListener('click', () => {
+      const code = byId('seed-input')?.value.trim();
+      if (!code) return;
+      startDrinkRound(false, code);
+      renderAll();
+      closeDrawer();
+      showToast('Loaded ' + state.seedCode);
+    });
+
+    byId('btn-toggle-sound')?.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      sound.muted = !state.soundOn;
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-toggle-haptics')?.addEventListener('click', () => {
+      state.animOn = !state.animOn;
+      applyTheme();
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-toggle-clues')?.addEventListener('click', () => {
+      state.cluesOn = !state.cluesOn;
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-reset-progress')?.addEventListener('click', () => {
+      try { localStorage.removeItem('mixology_lab_v3'); } catch (e) {}
+      state.stage = 1;
+      state.tips = 120;
+      state.xp = 0;
+      state.streak = 0;
+      state.solvedIds = [];
+      state.unlockedBadges = [];
+      startDrinkRound(true);
+      renderAll();
+      showToast('Progress reset');
+    });
+  }
+
+  function boot() {
+    try {
+      loadState();
+      sound.muted = !state.soundOn;
+      glassCanvasRenderer = new GlassVesselRenderer(byId('cocktailCanvas'));
+      applyTheme();
+      startDrinkRound(true);
+      bindEvents();
+      renderAll();
+      if (state.mode === 'rush') startRushTimer();
+    } catch (err) {
+      console.error(err);
+      showBootError(err && err.message ? err.message : 'Boot error');
+    }
+  }
+
+  // Immediate first-paint render
+  try {
+    applyTheme();
+    startDrinkRound(true);
+    renderAll();
+  } catch (e) {}
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  window.addEventListener('load', () => {
+    try {
+      if (glassCanvasRenderer) glassCanvasRenderer.resize();
+      renderAll();
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
